@@ -1,0 +1,23 @@
+[package]
+name = "skyline_plugin"
+version = "0.1.0"
+edition.workspace = true
+
+[package.metadata.skyline]
+titleid = "01006A800016E000"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+adaptive_core = { path = "../adaptive_core" }
+time.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+skyline = "0.6.0"
+
+[dev-dependencies]
+tempfile.workspace = true

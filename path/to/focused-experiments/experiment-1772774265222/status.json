@@ -1,0 +1,11 @@
+{
+  "phase": "complete",
+  "experiment_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222",
+  "baseline_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\baseline",
+  "target_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\target",
+  "status_path": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\status.json",
+  "report_path": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\report.json",
+  "last_updated_unix_ms": 1772774269294,
+  "baseline_snapshot_count": 1,
+  "target_snapshot_count": 1
+}

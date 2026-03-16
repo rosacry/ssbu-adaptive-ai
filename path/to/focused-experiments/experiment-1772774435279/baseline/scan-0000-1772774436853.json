@@ -1,0 +1,652 @@
+{
+  "captured_at_unix_ms": 1772774436853,
+  "selected_process": {
+    "family": "yuzu",
+    "process_name": "yuzu",
+    "pid": 17380,
+    "path": "C:\\Users\\10ros\\AppData\\Local\\yuzu_ssbu\\yuzu-windows-msvc\\yuzu.exe",
+    "main_window_title": "yuzu 1734 | Super Smash Bros. Ultimate (64-bit) | 13.0.4 | NVIDIA"
+  },
+  "ultimate_window_detected": true,
+  "module_count": 168,
+  "plugin_deployed": false,
+  "observation_tracing_enabled": false,
+  "target_plugin_path": "C:\\Users\\10ros\\AppData\\Roaming\\yuzu\\sdmc\\ultimate\\mods\\SSBU Adaptive AI\\plugin.nro",
+  "target_config_path": "C:\\Users\\10ros\\AppData\\Roaming\\yuzu\\sdmc\\ultimate\\ssbu-adaptive-ai\\config\\plugin.json",
+  "target_observations_root": "C:\\Users\\10ros\\AppData\\Roaming\\yuzu\\sdmc\\ultimate\\ssbu-adaptive-ai\\observations",
+  "max_region_scan_bytes": 2727936,
+  "module_hotspots": [],
+  "region_hotspots": [
+    {
+      "base_address": 2467842838528,
+      "base_address_hex": "0x23E96E55000",
+      "end_address": 2467843850240,
+      "end_address_hex": "0x23E96F4C000",
+      "region_size": 1011712,
+      "protection": "read_write",
+      "kind": "private",
+      "signature_count": 1,
+      "signatures": [
+        "ssbu_title_id_ascii"
+      ],
+      "total_match_count": 28
+    },
+    {
+      "base_address": 2467735179264,
+      "base_address_hex": "0x23E907A9000",
+      "end_address": 2467736625152,
+      "end_address_hex": "0x23E9090A000",
+      "region_size": 1445888,
+      "protection": "read_write",
+      "kind": "private",
+      "signature_count": 1,
+      "signatures": [
+        "ssbu_title_id_ascii"
+      ],
+      "total_match_count": 19
+    },
+    {
+      "base_address": 2469789126656,
+      "base_address_hex": "0x23F0AE75000",
+      "end_address": 2469790662656,
+      "end_address_hex": "0x23F0AFEC000",
+      "region_size": 1536000,
+      "protection": "read_write",
+      "kind": "private",
+      "signature_count": 1,
+      "signatures": [
+        "ssbu_title_id_utf16le"
+      ],
+      "total_match_count": 19
+    },
+    {
+      "base_address": 2468359479296,
+      "base_address_hex": "0x23EB5B0A000",
+      "end_address": 2468362207232,
+      "end_address_hex": "0x23EB5DA4000",
+      "region_size": 2727936,
+      "protection": "read_write",
+      "kind": "private",
+      "signature_count": 1,
+      "signatures": [
+        "ssbu_title_id_utf16le"
+      ],
+      "total_match_count": 11
+    }
+  ],
+  "module_signature_results": [],
+  "region_signature_results": [
+    {
+      "signature_name": "ssbu_title_id_ascii",
+      "description": "ASCII title ID for Super Smash Bros. Ultimate",
+      "pattern": "30 31 30 30 36 41 38 30 30 30 31 36 45 30 30 30",
+      "regions_with_matches": 2,
+      "match_count_total": 47,
+      "regions_total": 4,
+      "regions_scanned": 4,
+      "skipped_uncommitted": 0,
+      "skipped_unreadable": 0,
+      "skipped_too_large": 0,
+      "results": [
+        {
+          "base_address": 2467842838528,
+          "base_address_hex": "0x23E96E55000",
+          "end_address": 2467843850240,
+          "end_address_hex": "0x23E96F4C000",
+          "region_size": 1011712,
+          "protection": "read_write",
+          "kind": "private",
+          "match_count": 28,
+          "truncated": false,
+          "matches": [
+            {
+              "offset": 970605,
+              "offset_hex": "0xECF6D",
+              "address": 2467843809133,
+              "address_hex": "0x23E96F41F6D"
+            },
+            {
+              "offset": 971037,
+              "offset_hex": "0xED11D",
+              "address": 2467843809565,
+              "address_hex": "0x23E96F4211D"
+            },
+            {
+              "offset": 971469,
+              "offset_hex": "0xED2CD",
+              "address": 2467843809997,
+              "address_hex": "0x23E96F422CD"
+            },
+            {
+              "offset": 971757,
+              "offset_hex": "0xED3ED",
+              "address": 2467843810285,
+              "address_hex": "0x23E96F423ED"
+            },
+            {
+              "offset": 972189,
+              "offset_hex": "0xED59D",
+              "address": 2467843810717,
+              "address_hex": "0x23E96F4259D"
+            },
+            {
+              "offset": 972765,
+              "offset_hex": "0xED7DD",
+              "address": 2467843811293,
+              "address_hex": "0x23E96F427DD"
+            },
+            {
+              "offset": 973197,
+              "offset_hex": "0xED98D",
+              "address": 2467843811725,
+              "address_hex": "0x23E96F4298D"
+            },
+            {
+              "offset": 973485,
+              "offset_hex": "0xEDAAD",
+              "address": 2467843812013,
+              "address_hex": "0x23E96F42AAD"
+            },
+            {
+              "offset": 973629,
+              "offset_hex": "0xEDB3D",
+              "address": 2467843812157,
+              "address_hex": "0x23E96F42B3D"
+            },
+            {
+              "offset": 973773,
+              "offset_hex": "0xEDBCD",
+              "address": 2467843812301,
+              "address_hex": "0x23E96F42BCD"
+            },
+            {
+              "offset": 974061,
+              "offset_hex": "0xEDCED",
+              "address": 2467843812589,
+              "address_hex": "0x23E96F42CED"
+            },
+            {
+              "offset": 974493,
+              "offset_hex": "0xEDE9D",
+              "address": 2467843813021,
+              "address_hex": "0x23E96F42E9D"
+            },
+            {
+              "offset": 974925,
+              "offset_hex": "0xEE04D",
+              "address": 2467843813453,
+              "address_hex": "0x23E96F4304D"
+            },
+            {
+              "offset": 975069,
+              "offset_hex": "0xEE0DD",
+              "address": 2467843813597,
+              "address_hex": "0x23E96F430DD"
+            },
+            {
+              "offset": 975357,
+              "offset_hex": "0xEE1FD",
+              "address": 2467843813885,
+              "address_hex": "0x23E96F431FD"
+            },
+            {
+              "offset": 975501,
+              "offset_hex": "0xEE28D",
+              "address": 2467843814029,
+              "address_hex": "0x23E96F4328D"
+            },
+            {
+              "offset": 975645,
+              "offset_hex": "0xEE31D",
+              "address": 2467843814173,
+              "address_hex": "0x23E96F4331D"
+            },
+            {
+              "offset": 975789,
+              "offset_hex": "0xEE3AD",
+              "address": 2467843814317,
+              "address_hex": "0x23E96F433AD"
+            },
+            {
+              "offset": 975933,
+              "offset_hex": "0xEE43D",
+              "address": 2467843814461,
+              "address_hex": "0x23E96F4343D"
+            },
+            {
+              "offset": 976365,
+              "offset_hex": "0xEE5ED",
+              "address": 2467843814893,
+              "address_hex": "0x23E96F435ED"
+            },
+            {
+              "offset": 977661,
+              "offset_hex": "0xEEAFD",
+              "address": 2467843816189,
+              "address_hex": "0x23E96F43AFD"
+            },
+            {
+              "offset": 977805,
+              "offset_hex": "0xEEB8D",
+              "address": 2467843816333,
+              "address_hex": "0x23E96F43B8D"
+            },
+            {
+              "offset": 977949,
+              "offset_hex": "0xEEC1D",
+              "address": 2467843816477,
+              "address_hex": "0x23E96F43C1D"
+            },
+            {
+              "offset": 978237,
+              "offset_hex": "0xEED3D",
+              "address": 2467843816765,
+              "address_hex": "0x23E96F43D3D"
+            },
+            {
+              "offset": 978381,
+              "offset_hex": "0xEEDCD",
+              "address": 2467843816909,
+              "address_hex": "0x23E96F43DCD"
+            },
+            {
+              "offset": 978525,
+              "offset_hex": "0xEEE5D",
+              "address": 2467843817053,
+              "address_hex": "0x23E96F43E5D"
+            },
+            {
+              "offset": 979101,
+              "offset_hex": "0xEF09D",
+              "address": 2467843817629,
+              "address_hex": "0x23E96F4409D"
+            },
+            {
+              "offset": 979677,
+              "offset_hex": "0xEF2DD",
+              "address": 2467843818205,
+              "address_hex": "0x23E96F442DD"
+            }
+          ]
+        },
+        {
+          "base_address": 2467735179264,
+          "base_address_hex": "0x23E907A9000",
+          "end_address": 2467736625152,
+          "end_address_hex": "0x23E9090A000",
+          "region_size": 1445888,
+          "protection": "read_write",
+          "kind": "private",
+          "match_count": 19,
+          "truncated": false,
+          "matches": [
+            {
+              "offset": 667109,
+              "offset_hex": "0xA2DE5",
+              "address": 2467735846373,
+              "address_hex": "0x23E9084BDE5"
+            },
+            {
+              "offset": 667253,
+              "offset_hex": "0xA2E75",
+              "address": 2467735846517,
+              "address_hex": "0x23E9084BE75"
+            },
+            {
+              "offset": 667541,
+              "offset_hex": "0xA2F95",
+              "address": 2467735846805,
+              "address_hex": "0x23E9084BF95"
+            },
+            {
+              "offset": 668117,
+              "offset_hex": "0xA31D5",
+              "address": 2467735847381,
+              "address_hex": "0x23E9084C1D5"
+            },
+            {
+              "offset": 668693,
+              "offset_hex": "0xA3415",
+              "address": 2467735847957,
+              "address_hex": "0x23E9084C415"
+            },
+            {
+              "offset": 668837,
+              "offset_hex": "0xA34A5",
+              "address": 2467735848101,
+              "address_hex": "0x23E9084C4A5"
+            },
+            {
+              "offset": 669701,
+              "offset_hex": "0xA3805",
+              "address": 2467735848965,
+              "address_hex": "0x23E9084C805"
+            },
+            {
+              "offset": 670565,
+              "offset_hex": "0xA3B65",
+              "address": 2467735849829,
+              "address_hex": "0x23E9084CB65"
+            },
+            {
+              "offset": 671573,
+              "offset_hex": "0xA3F55",
+              "address": 2467735850837,
+              "address_hex": "0x23E9084CF55"
+            },
+            {
+              "offset": 672293,
+              "offset_hex": "0xA4225",
+              "address": 2467735851557,
+              "address_hex": "0x23E9084D225"
+            },
+            {
+              "offset": 672869,
+              "offset_hex": "0xA4465",
+              "address": 2467735852133,
+              "address_hex": "0x23E9084D465"
+            },
+            {
+              "offset": 673301,
+              "offset_hex": "0xA4615",
+              "address": 2467735852565,
+              "address_hex": "0x23E9084D615"
+            },
+            {
+              "offset": 673733,
+              "offset_hex": "0xA47C5",
+              "address": 2467735852997,
+              "address_hex": "0x23E9084D7C5"
+            },
+            {
+              "offset": 673877,
+              "offset_hex": "0xA4855",
+              "address": 2467735853141,
+              "address_hex": "0x23E9084D855"
+            },
+            {
+              "offset": 674021,
+              "offset_hex": "0xA48E5",
+              "address": 2467735853285,
+              "address_hex": "0x23E9084D8E5"
+            },
+            {
+              "offset": 674309,
+              "offset_hex": "0xA4A05",
+              "address": 2467735853573,
+              "address_hex": "0x23E9084DA05"
+            },
+            {
+              "offset": 675173,
+              "offset_hex": "0xA4D65",
+              "address": 2467735854437,
+              "address_hex": "0x23E9084DD65"
+            },
+            {
+              "offset": 675317,
+              "offset_hex": "0xA4DF5",
+              "address": 2467735854581,
+              "address_hex": "0x23E9084DDF5"
+            },
+            {
+              "offset": 675461,
+              "offset_hex": "0xA4E85",
+              "address": 2467735854725,
+              "address_hex": "0x23E9084DE85"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "signature_name": "ssbu_title_id_utf16le",
+      "description": "UTF-16LE title ID for Super Smash Bros. Ultimate",
+      "pattern": "30 00 31 00 30 00 30 00 36 00 41 00 38 00 30 00 30 00 30 00 31 00 36 00 45 00 30 00 30 00 30 00",
+      "regions_with_matches": 2,
+      "match_count_total": 30,
+      "regions_total": 4,
+      "regions_scanned": 4,
+      "skipped_uncommitted": 0,
+      "skipped_unreadable": 0,
+      "skipped_too_large": 0,
+      "results": [
+        {
+          "base_address": 2469789126656,
+          "base_address_hex": "0x23F0AE75000",
+          "end_address": 2469790662656,
+          "end_address_hex": "0x23F0AFEC000",
+          "region_size": 1536000,
+          "protection": "read_write",
+          "kind": "private",
+          "match_count": 19,
+          "truncated": false,
+          "matches": [
+            {
+              "offset": 130474,
+              "offset_hex": "0x1FDAA",
+              "address": 2469789257130,
+              "address_hex": "0x23F0AE94DAA"
+            },
+            {
+              "offset": 130762,
+              "offset_hex": "0x1FECA",
+              "address": 2469789257418,
+              "address_hex": "0x23F0AE94ECA"
+            },
+            {
+              "offset": 131050,
+              "offset_hex": "0x1FFEA",
+              "address": 2469789257706,
+              "address_hex": "0x23F0AE94FEA"
+            },
+            {
+              "offset": 131338,
+              "offset_hex": "0x2010A",
+              "address": 2469789257994,
+              "address_hex": "0x23F0AE9510A"
+            },
+            {
+              "offset": 131626,
+              "offset_hex": "0x2022A",
+              "address": 2469789258282,
+              "address_hex": "0x23F0AE9522A"
+            },
+            {
+              "offset": 133650,
+              "offset_hex": "0x20A12",
+              "address": 2469789260306,
+              "address_hex": "0x23F0AE95A12"
+            },
+            {
+              "offset": 133938,
+              "offset_hex": "0x20B32",
+              "address": 2469789260594,
+              "address_hex": "0x23F0AE95B32"
+            },
+            {
+              "offset": 134218,
+              "offset_hex": "0x20C4A",
+              "address": 2469789260874,
+              "address_hex": "0x23F0AE95C4A"
+            },
+            {
+              "offset": 134514,
+              "offset_hex": "0x20D72",
+              "address": 2469789261170,
+              "address_hex": "0x23F0AE95D72"
+            },
+            {
+              "offset": 134802,
+              "offset_hex": "0x20E92",
+              "address": 2469789261458,
+              "address_hex": "0x23F0AE95E92"
+            },
+            {
+              "offset": 136530,
+              "offset_hex": "0x21552",
+              "address": 2469789263186,
+              "address_hex": "0x23F0AE96552"
+            },
+            {
+              "offset": 136810,
+              "offset_hex": "0x2166A",
+              "address": 2469789263466,
+              "address_hex": "0x23F0AE9666A"
+            },
+            {
+              "offset": 137098,
+              "offset_hex": "0x2178A",
+              "address": 2469789263754,
+              "address_hex": "0x23F0AE9678A"
+            },
+            {
+              "offset": 137386,
+              "offset_hex": "0x218AA",
+              "address": 2469789264042,
+              "address_hex": "0x23F0AE968AA"
+            },
+            {
+              "offset": 137674,
+              "offset_hex": "0x219CA",
+              "address": 2469789264330,
+              "address_hex": "0x23F0AE969CA"
+            },
+            {
+              "offset": 139410,
+              "offset_hex": "0x22092",
+              "address": 2469789266066,
+              "address_hex": "0x23F0AE97092"
+            },
+            {
+              "offset": 139986,
+              "offset_hex": "0x222D2",
+              "address": 2469789266642,
+              "address_hex": "0x23F0AE972D2"
+            },
+            {
+              "offset": 140274,
+              "offset_hex": "0x223F2",
+              "address": 2469789266930,
+              "address_hex": "0x23F0AE973F2"
+            },
+            {
+              "offset": 140562,
+              "offset_hex": "0x22512",
+              "address": 2469789267218,
+              "address_hex": "0x23F0AE97512"
+            }
+          ]
+        },
+        {
+          "base_address": 2468359479296,
+          "base_address_hex": "0x23EB5B0A000",
+          "end_address": 2468362207232,
+          "end_address_hex": "0x23EB5DA4000",
+          "region_size": 2727936,
+          "protection": "read_write",
+          "kind": "private",
+          "match_count": 11,
+          "truncated": false,
+          "matches": [
+            {
+              "offset": 1423738,
+              "offset_hex": "0x15B97A",
+              "address": 2468360903034,
+              "address_hex": "0x23EB5C6597A"
+            },
+            {
+              "offset": 1423994,
+              "offset_hex": "0x15BA7A",
+              "address": 2468360903290,
+              "address_hex": "0x23EB5C65A7A"
+            },
+            {
+              "offset": 1424594,
+              "offset_hex": "0x15BCD2",
+              "address": 2468360903890,
+              "address_hex": "0x23EB5C65CD2"
+            },
+            {
+              "offset": 1424762,
+              "offset_hex": "0x15BD7A",
+              "address": 2468360904058,
+              "address_hex": "0x23EB5C65D7A"
+            },
+            {
+              "offset": 1425018,
+              "offset_hex": "0x15BE7A",
+              "address": 2468360904314,
+              "address_hex": "0x23EB5C65E7A"
+            },
+            {
+              "offset": 1425354,
+              "offset_hex": "0x15BFCA",
+              "address": 2468360904650,
+              "address_hex": "0x23EB5C65FCA"
+            },
+            {
+              "offset": 1426042,
+              "offset_hex": "0x15C27A",
+              "address": 2468360905338,
+              "address_hex": "0x23EB5C6627A"
+            },
+            {
+              "offset": 1426378,
+              "offset_hex": "0x15C3CA",
+              "address": 2468360905674,
+              "address_hex": "0x23EB5C663CA"
+            },
+            {
+              "offset": 1426554,
+              "offset_hex": "0x15C47A",
+              "address": 2468360905850,
+              "address_hex": "0x23EB5C6647A"
+            },
+            {
+              "offset": 1426810,
+              "offset_hex": "0x15C57A",
+              "address": 2468360906106,
+              "address_hex": "0x23EB5C6657A"
+            },
+            {
+              "offset": 1427066,
+              "offset_hex": "0x15C67A",
+              "address": 2468360906362,
+              "address_hex": "0x23EB5C6667A"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "signature_name": "ssbu_title_name_ascii",
+      "description": "ASCII game title for Super Smash Bros. Ultimate",
+      "pattern": "53 75 70 65 72 20 53 6D 61 73 68 20 42 72 6F 73 2E 20 55 6C 74 69 6D 61 74 65",
+      "regions_with_matches": 0,
+      "match_count_total": 0,
+      "regions_total": 4,
+      "regions_scanned": 4,
+      "skipped_uncommitted": 0,
+      "skipped_unreadable": 0,
+      "skipped_too_large": 0,
+      "results": [],
+      "errors": []
+    },
+    {
+      "signature_name": "ssbu_title_name_utf16le",
+      "description": "UTF-16LE game title for Super Smash Bros. Ultimate",
+      "pattern": "53 00 75 00 70 00 65 00 72 00 20 00 53 00 6D 00 61 00 73 00 68 00 20 00 42 00 72 00 6F 00 73 00 2E 00 20 00 55 00 6C 00 74 00 69 00 6D 00 61 00 74 00 65 00",
+      "regions_with_matches": 0,
+      "match_count_total": 0,
+      "regions_total": 4,
+      "regions_scanned": 4,
+      "skipped_uncommitted": 0,
+      "skipped_unreadable": 0,
+      "skipped_too_large": 0,
+      "results": [],
+      "errors": []
+    }
+  ]
+}

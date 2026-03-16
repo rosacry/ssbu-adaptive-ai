@@ -1,0 +1,207 @@
+{
+  "source_report_path": "C:\\github\\ssbu-adaptive-ai\\path\\to\\experiments\\experiment-1772772109753\\report.json",
+  "region_limit": 4,
+  "selected_regions": [
+    {
+      "base_address": 2467842838528,
+      "base_address_hex": "0x23E96E55000",
+      "end_address": 2467843850240,
+      "end_address_hex": "0x23E96F4C000",
+      "region_size": 1011712,
+      "protection": "read_write",
+      "kind": "private",
+      "signatures": [
+        "ssbu_title_id_ascii"
+      ],
+      "total_match_count": 48,
+      "selection_reason": "stable"
+    },
+    {
+      "base_address": 2468359479296,
+      "base_address_hex": "0x23EB5B0A000",
+      "end_address": 2468362207232,
+      "end_address_hex": "0x23EB5DA4000",
+      "region_size": 2727936,
+      "protection": "read_write",
+      "kind": "private",
+      "signatures": [
+        "ssbu_title_id_utf16le"
+      ],
+      "total_match_count": 11,
+      "selection_reason": "stable"
+    },
+    {
+      "base_address": 2467735179264,
+      "base_address_hex": "0x23E907A9000",
+      "end_address": 2467736625152,
+      "end_address_hex": "0x23E9090A000",
+      "region_size": 1445888,
+      "protection": "read_write",
+      "kind": "private",
+      "signatures": [
+        "ssbu_title_id_ascii"
+      ],
+      "total_match_count": 19,
+      "selection_reason": "new"
+    },
+    {
+      "base_address": 2469789126656,
+      "base_address_hex": "0x23F0AE75000",
+      "end_address": 2469790662656,
+      "end_address_hex": "0x23F0AFEC000",
+      "region_size": 1536000,
+      "protection": "read_write",
+      "kind": "private",
+      "signatures": [
+        "ssbu_title_id_utf16le"
+      ],
+      "total_match_count": 19,
+      "selection_reason": "new"
+    }
+  ],
+  "focused_report_path": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\focused-report.json",
+  "experiment": {
+    "experiment_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222",
+    "baseline_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\baseline",
+    "target_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\target",
+    "status_path": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\status.json",
+    "report_path": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\report.json",
+    "result": {
+      "baseline": {
+        "directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\baseline",
+        "requested_count": 1,
+        "interval_ms": 250,
+        "snapshot_paths": [
+          "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\baseline\\scan-0000-1772774266695.json"
+        ],
+        "summary": {
+          "directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\baseline",
+          "snapshot_count": 1,
+          "earliest_captured_at_unix_ms": 1772774266695,
+          "latest_captured_at_unix_ms": 1772774266695,
+          "selected_process_count": 1,
+          "module_stability": [],
+          "region_stability": [
+            {
+              "region_size": 1011712,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_ascii"
+              ],
+              "total_match_count": 28
+            },
+            {
+              "region_size": 1445888,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_ascii"
+              ],
+              "total_match_count": 19
+            },
+            {
+              "region_size": 1536000,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_utf16le"
+              ],
+              "total_match_count": 19
+            },
+            {
+              "region_size": 2727936,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_utf16le"
+              ],
+              "total_match_count": 11
+            }
+          ]
+        }
+      },
+      "target": {
+        "directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\target",
+        "requested_count": 1,
+        "interval_ms": 250,
+        "snapshot_paths": [
+          "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\target\\scan-0000-1772774269287.json"
+        ],
+        "summary": {
+          "directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\target",
+          "snapshot_count": 1,
+          "earliest_captured_at_unix_ms": 1772774269287,
+          "latest_captured_at_unix_ms": 1772774269287,
+          "selected_process_count": 1,
+          "module_stability": [],
+          "region_stability": [
+            {
+              "region_size": 1011712,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_ascii"
+              ],
+              "total_match_count": 28
+            },
+            {
+              "region_size": 1445888,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_ascii"
+              ],
+              "total_match_count": 19
+            },
+            {
+              "region_size": 1536000,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_utf16le"
+              ],
+              "total_match_count": 19
+            },
+            {
+              "region_size": 2727936,
+              "protection": "read_write",
+              "kind": "private",
+              "occurrences": 1,
+              "total_snapshots": 1,
+              "signatures": [
+                "ssbu_title_id_utf16le"
+              ],
+              "total_match_count": 11
+            }
+          ]
+        }
+      },
+      "pause_ms": 1000,
+      "comparison": {
+        "baseline_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\baseline",
+        "target_directory": "C:\\github\\ssbu-adaptive-ai\\path\\to\\focused-experiments\\experiment-1772774265222\\target",
+        "baseline_snapshot_count": 1,
+        "target_snapshot_count": 1,
+        "new_module_hotspots": [],
+        "strengthened_module_hotspots": [],
+        "new_region_hotspots": [],
+        "strengthened_region_hotspots": []
+      }
+    }
+  }
+}

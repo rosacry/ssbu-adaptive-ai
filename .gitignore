@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build outputs
+build/
+dist/
+out/
+bin/
+obj/
+target/
+
+# Logs and local data
+*.log
+*.tmp
+*.bak
+captures/
+profiles/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/

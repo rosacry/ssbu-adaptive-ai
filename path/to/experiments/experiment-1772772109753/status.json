@@ -1,0 +1,11 @@
+{
+  "phase": "complete",
+  "experiment_directory": "path/to/experiments\\experiment-1772772109753",
+  "baseline_directory": "path/to/experiments\\experiment-1772772109753\\baseline",
+  "target_directory": "path/to/experiments\\experiment-1772772109753\\target",
+  "status_path": "path/to/experiments\\experiment-1772772109753\\status.json",
+  "report_path": "path/to/experiments\\experiment-1772772109753\\report.json",
+  "last_updated_unix_ms": 1772773357965,
+  "baseline_snapshot_count": 1,
+  "target_snapshot_count": 1
+}

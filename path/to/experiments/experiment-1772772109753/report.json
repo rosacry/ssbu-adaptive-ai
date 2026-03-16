@@ -1,0 +1,1588 @@
+{
+  "baseline": {
+    "directory": "path/to/experiments\\experiment-1772772109753\\baseline",
+    "requested_count": 1,
+    "interval_ms": 250,
+    "snapshot_paths": [
+      "path/to/experiments\\experiment-1772772109753\\baseline\\scan-0000-1772772688113.json"
+    ],
+    "summary": {
+      "directory": "path/to/experiments\\experiment-1772772109753\\baseline",
+      "snapshot_count": 1,
+      "earliest_captured_at_unix_ms": 1772772688113,
+      "latest_captured_at_unix_ms": 1772772688113,
+      "selected_process_count": 1,
+      "module_stability": [
+        {
+          "file_name": "C:\\Users\\10ros\\AppData\\Local\\yuzu_ssbu\\yuzu-windows-msvc\\yuzu.exe",
+          "module_name": "yuzu.exe",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 7
+        }
+      ],
+      "region_stability": [
+        {
+          "region_size": 458752,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 2,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 524288,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 2,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 2068480,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 2,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 1011712,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 28
+        },
+        {
+          "region_size": 438272,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 17
+        },
+        {
+          "region_size": 1437696,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 15
+        },
+        {
+          "region_size": 2752512,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 14
+        },
+        {
+          "region_size": 1142784,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 13
+        },
+        {
+          "region_size": 2441216,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 11
+        },
+        {
+          "region_size": 524288,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 10
+        },
+        {
+          "region_size": 548864,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 10
+        },
+        {
+          "region_size": 1372160,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 9
+        },
+        {
+          "region_size": 65536,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 8
+        },
+        {
+          "region_size": 2727936,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 8
+        },
+        {
+          "region_size": 765952,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 7
+        },
+        {
+          "region_size": 2707456,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 7
+        },
+        {
+          "region_size": 3461120,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 7
+        },
+        {
+          "region_size": 786432,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 6
+        },
+        {
+          "region_size": 1044480,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 5
+        },
+        {
+          "region_size": 2179072,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 5
+        },
+        {
+          "region_size": 159744,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 544768,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 2326528,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 5062656,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 86016,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1093632,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1507328,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1552384,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1912832,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 2494464,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 10072064,
+          "protection": "read_only",
+          "kind": "image",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 4096,
+          "protection": "read_write",
+          "kind": "image",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 8192,
+          "protection": "read_write",
+          "kind": "image",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 200704,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 450560,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 851968,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 1417216,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 2949120,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 102400,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 233472,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 294912,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 294912,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 311296,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 331776,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 655360,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 774144,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 856064,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1335296,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1519616,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1519616,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1642496,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1650688,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 2355200,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 6627328,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 6782976,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 6885376,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        }
+      ]
+    }
+  },
+  "target": {
+    "directory": "path/to/experiments\\experiment-1772772109753\\target",
+    "requested_count": 1,
+    "interval_ms": 250,
+    "snapshot_paths": [
+      "path/to/experiments\\experiment-1772772109753\\target\\scan-0000-1772773357958.json"
+    ],
+    "summary": {
+      "directory": "path/to/experiments\\experiment-1772772109753\\target",
+      "snapshot_count": 1,
+      "earliest_captured_at_unix_ms": 1772773357958,
+      "latest_captured_at_unix_ms": 1772773357958,
+      "selected_process_count": 1,
+      "module_stability": [
+        {
+          "file_name": "C:\\Users\\10ros\\AppData\\Local\\yuzu_ssbu\\yuzu-windows-msvc\\yuzu.exe",
+          "module_name": "yuzu.exe",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 7
+        }
+      ],
+      "region_stability": [
+        {
+          "region_size": 458752,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 2,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 524288,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 2,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 2068480,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 2,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 1011712,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 48
+        },
+        {
+          "region_size": 1445888,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 19
+        },
+        {
+          "region_size": 1536000,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 19
+        },
+        {
+          "region_size": 1437696,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 15
+        },
+        {
+          "region_size": 2752512,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 14
+        },
+        {
+          "region_size": 180224,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 13
+        },
+        {
+          "region_size": 1142784,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 13
+        },
+        {
+          "region_size": 3416064,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 13
+        },
+        {
+          "region_size": 2441216,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 11
+        },
+        {
+          "region_size": 2727936,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 11
+        },
+        {
+          "region_size": 524288,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 10
+        },
+        {
+          "region_size": 548864,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 10
+        },
+        {
+          "region_size": 1372160,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 9
+        },
+        {
+          "region_size": 65536,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 8
+        },
+        {
+          "region_size": 3276800,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 7
+        },
+        {
+          "region_size": 3461120,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 7
+        },
+        {
+          "region_size": 786432,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 6
+        },
+        {
+          "region_size": 61440,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 5
+        },
+        {
+          "region_size": 1044480,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 5
+        },
+        {
+          "region_size": 2179072,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 5
+        },
+        {
+          "region_size": 2707456,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 5
+        },
+        {
+          "region_size": 159744,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 544768,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 765952,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 1376256,
+          "protection": "read_write",
+          "kind": "image",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 2326528,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 4
+        },
+        {
+          "region_size": 86016,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 335872,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1093632,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1507328,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 1642496,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 2494464,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 3903488,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 10072064,
+          "protection": "read_only",
+          "kind": "image",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_ascii"
+          ],
+          "total_match_count": 3
+        },
+        {
+          "region_size": 200704,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 438272,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 851968,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii",
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 1912832,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 2
+        },
+        {
+          "region_size": 102400,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 233472,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 294912,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 294912,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 311296,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 331776,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 655360,
+          "protection": "read_write",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 774144,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 856064,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1335296,
+          "protection": "read_only",
+          "kind": "mapped",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_name_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1519616,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 1519616,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 2355200,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 6627328,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 6782976,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_ascii"
+          ],
+          "total_match_count": 1
+        },
+        {
+          "region_size": 7827456,
+          "protection": "read_write",
+          "kind": "private",
+          "occurrences": 1,
+          "total_snapshots": 1,
+          "signatures": [
+            "ssbu_title_id_utf16le"
+          ],
+          "total_match_count": 1
+        }
+      ]
+    }
+  },
+  "pause_ms": 1000,
+  "comparison": {
+    "baseline_directory": "path/to/experiments\\experiment-1772772109753\\baseline",
+    "target_directory": "path/to/experiments\\experiment-1772772109753\\target",
+    "baseline_snapshot_count": 1,
+    "target_snapshot_count": 1,
+    "new_module_hotspots": [],
+    "strengthened_module_hotspots": [],
+    "new_region_hotspots": [
+      {
+        "region_size": 1445888,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 19
+      },
+      {
+        "region_size": 1536000,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 19
+      },
+      {
+        "region_size": 180224,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 13
+      },
+      {
+        "region_size": 3416064,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_ascii",
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_ascii",
+          "ssbu_title_id_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 13
+      },
+      {
+        "region_size": 3276800,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 7
+      },
+      {
+        "region_size": 61440,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 5
+      },
+      {
+        "region_size": 1376256,
+        "protection": "read_write",
+        "kind": "image",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_name_ascii"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_name_ascii"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 4
+      },
+      {
+        "region_size": 335872,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 3
+      },
+      {
+        "region_size": 1642496,
+        "protection": "read_write",
+        "kind": "mapped",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_name_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_name_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 3
+      },
+      {
+        "region_size": 3903488,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 3
+      },
+      {
+        "region_size": 7827456,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 0,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [],
+        "target_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [],
+        "new_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "baseline_total_match_count": 0,
+        "target_total_match_count": 1
+      }
+    ],
+    "strengthened_region_hotspots": [
+      {
+        "region_size": 1011712,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 1,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "target_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "common_signatures": [
+          "ssbu_title_id_ascii"
+        ],
+        "new_signatures": [],
+        "baseline_total_match_count": 28,
+        "target_total_match_count": 48
+      },
+      {
+        "region_size": 2727936,
+        "protection": "read_write",
+        "kind": "private",
+        "baseline_occurrences": 1,
+        "target_occurrences": 1,
+        "baseline_total_snapshots": 1,
+        "target_total_snapshots": 1,
+        "baseline_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "target_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "common_signatures": [
+          "ssbu_title_id_utf16le"
+        ],
+        "new_signatures": [],
+        "baseline_total_match_count": 8,
+        "target_total_match_count": 11
+      }
+    ]
+  }
+}
