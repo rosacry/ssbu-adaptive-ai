@@ -6,7 +6,7 @@ This repository is the working home for a new Super Smash Bros. Ultimate AI proj
 - player-style imitation from high-quality gameplay data
 - human-realistic behavior rather than inhuman perfect reactions
 
-The detailed project brief is in [PROJECT_BRIEF.md](C:/github/ssbu-adaptive-ai/PROJECT_BRIEF.md).
+The detailed project brief is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 The first implementation milestone is now scaffolded as a Rust workspace:
 
@@ -316,6 +316,6 @@ The live-probe transition `status.json` now uses an explicit `awaiting_target_tr
 
 Recommended workflow:
 
-- open `C:\github\ssbu-adaptive-ai` as the active VS Code folder
+- open this repo as the active VS Code folder
 - continue future work from this repo root instead of the installed mod folder
 - treat the existing `Better Ai Beta` mod as reference material, not as the place to build the new system
