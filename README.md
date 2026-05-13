@@ -9,7 +9,9 @@ Three goals:
 
 ## Current Status
 
-Build 11, active development. All 294 tests pass on host. The plugin currently freezes Yuzu when fully enabled — ongoing bisection to isolate the cause (suspected: lock contention or hook trampoline timing under emulator constraints). The telemetry CLI and all host-side tooling work. The AI pipeline (habit learning, decision policy, realism engine, personas) compiles and runs correctly.
+Build 20, awaiting match test. 546 tests pass on host (252 skyline_plugin + 294 adaptive_core).
+
+Root cause of the freeze was identified after 11+ builds of bisection: two NRO instances both calling `A64HookFunction` on the same target address simultaneously, corrupting the trampoline. Build 20 fixes this with multi-phase hash-derived jitter — the NRO with the shorter delay installs first; the other sees the modified instruction during its stability re-read and skips. Needs 3 matches across restarts to confirm.
 
 The design doc is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
