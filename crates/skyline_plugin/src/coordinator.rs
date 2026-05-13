@@ -79,9 +79,17 @@ pub enum CoordinatorEvent {
     },
 }
 
+/// Minimum number of InGame frames that must be captured in a session before a
+/// non-InGame observation can trigger `end_match()`.  This prevents the
+/// Loading↔InGame boundary oscillation from creating thousands of empty sessions
+/// during the brief transition period when `frame_index` flickers between 0 and
+/// a small positive value.
+const MIN_FRAMES_BEFORE_END_MATCH: u64 = 30;
+
 pub struct TelemetryCoordinator {
     plugin: AdaptiveAiPlugin,
     match_counter: u64,
+    session_frame_count: u64,
 }
 
 impl TelemetryCoordinator {
@@ -89,6 +97,7 @@ impl TelemetryCoordinator {
         Self {
             plugin,
             match_counter: 0,
+            session_frame_count: 0,
         }
     }
 
@@ -136,6 +145,7 @@ impl TelemetryCoordinator {
                     let metadata = self.metadata_from_context(&context, observed_at);
                     let match_id = metadata.match_id.clone();
                     self.plugin.start_match(metadata)?;
+                    self.session_frame_count = 0;
                     crate::skyline_stub::append_live_update_action_frame_trace(
                         tick.frame_index,
                         "coordinator: after start_match",
@@ -158,6 +168,7 @@ impl TelemetryCoordinator {
                     "coordinator: before capture_frame",
                 );
                 let updates = self.plugin.capture_frame(tick, observed_at)?;
+                self.session_frame_count += 1;
                 crate::skyline_stub::append_live_update_action_frame_trace(
                     frame_index,
                     &format!("coordinator: after capture_frame updates={updates}"),
@@ -214,9 +225,26 @@ impl TelemetryCoordinator {
                     &format!("coordinator: ingest_frame complete events={}", events.len()),
                 );
             }
-            MatchPhase::Menu | MatchPhase::Loading | MatchPhase::Results => {
+            MatchPhase::Results | MatchPhase::Menu => {
                 if self.plugin.has_active_session() {
                     let summary = self.plugin.end_match()?;
+                    self.session_frame_count = 0;
+                    events.push(CoordinatorEvent::MatchEnded {
+                        match_id: summary.match_id,
+                        habit_updates: summary.habit_updates,
+                    });
+                }
+            }
+            MatchPhase::Loading => {
+                // Only end a session on Loading if enough frames have been
+                // captured — this prevents the Loading↔InGame oscillation
+                // during match transitions from creating thousands of empty
+                // sessions.
+                if self.plugin.has_active_session()
+                    && self.session_frame_count >= MIN_FRAMES_BEFORE_END_MATCH
+                {
+                    let summary = self.plugin.end_match()?;
+                    self.session_frame_count = 0;
                     events.push(CoordinatorEvent::MatchEnded {
                         match_id: summary.match_id,
                         habit_updates: summary.habit_updates,
@@ -239,8 +267,12 @@ impl TelemetryCoordinator {
         let mut events = Vec::new();
 
         if event.context.phase != MatchPhase::InGame {
-            if self.plugin.has_active_session() {
+            let should_end = self.plugin.has_active_session()
+                && (event.context.phase != MatchPhase::Loading
+                    || self.session_frame_count >= MIN_FRAMES_BEFORE_END_MATCH);
+            if should_end {
                 let summary = self.plugin.end_match()?;
+                self.session_frame_count = 0;
                 events.push(CoordinatorEvent::MatchEnded {
                     match_id: summary.match_id,
                     habit_updates: summary.habit_updates,
@@ -254,6 +286,7 @@ impl TelemetryCoordinator {
             let metadata = self.metadata_from_context(&event.context, event.tick.observed_at);
             let match_id = metadata.match_id.clone();
             self.plugin.start_match(metadata)?;
+            self.session_frame_count = 0;
             events.push(CoordinatorEvent::MatchStarted { match_id });
         }
 

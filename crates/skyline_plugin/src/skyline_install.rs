@@ -545,6 +545,42 @@ where
 #[cfg(target_arch = "aarch64")]
 impl SkylineResolvedHookInstaller for A64HookFunctionSkylineInstaller {
     fn install_resolved(&mut self, binding: SkylineResolvedHookBinding) -> HookInstallOutcome {
+        // Guard against the dual-NRO race: Yuzu loads the plugin twice into
+        // isolated instances that share the same virtual address space.  Both
+        // instances resolve the same target symbol and try to call
+        // A64HookFunction concurrently on the same code bytes.
+        // A64HookFunction is NOT thread-safe, so concurrent calls corrupt the
+        // trampoline chain and cause intermittent freezes.
+        //
+        // The primary defense is the timing-based NRO election in the deferred
+        // installer thread (plugin.rs). This instruction check is a secondary
+        // safety net in case both NROs reach this point.
+        //
+        // A64InlineHook overwrites the target's first instruction with
+        // LDR X16, [PC, #8] (0x58000050).  Check for this pattern.
+
+        // Read and log the current instruction at the target for diagnostics.
+        let insn1 = unsafe {
+            core::ptr::read_volatile(binding.symbol_address as *const u32)
+        };
+        skyline::println!(
+            "[ssbu_adaptive_ai] install_resolved: symbol={} addr=0x{:x} insn=0x{:08x}",
+            binding.symbol_name(), binding.symbol_address, insn1
+        );
+
+        // Check: any LDR Xn, [PC, #8] pattern (mask out Rt register field)
+        if (insn1 & 0xFFFFFFE0) == 0x58000040 {
+            skyline::println!(
+                "[ssbu_adaptive_ai] install_resolved: already hooked (insn=0x{:08x}); skipping",
+                insn1
+            );
+            return HookInstallOutcome {
+                status: HookInstallStatus::Installed,
+                detail: "already hooked by another NRO instance; skipping",
+            };
+        }
+
+        // All checks passed — this NRO instance won the race. Install.
         let original_out = binding.original_address_storage.map_or(core::ptr::null_mut(), |ptr| {
             ptr as *mut *mut skyline::libc::c_void
         });

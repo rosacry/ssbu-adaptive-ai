@@ -135,7 +135,9 @@ fn detect_ledge_option(previous: &FighterSnapshot, current: &FighterSnapshot) ->
         && (action.contains("ledge") || action.contains("cliff"))
     {
         Some(LedgeOption::NeutralGetup)
-    } else if action.contains("roll") && (action.contains("ledge") || action.contains("cliff")) {
+    } else if (action.contains("roll") || action.contains("escape"))
+        && (action.contains("ledge") || action.contains("cliff"))
+    {
         Some(LedgeOption::Roll)
     } else {
         None

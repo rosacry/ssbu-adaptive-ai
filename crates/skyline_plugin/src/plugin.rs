@@ -4,7 +4,7 @@ use std::{
 };
 #[cfg(target_arch = "aarch64")]
 use std::{
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicBool, AtomicI64, Ordering},
     thread,
     time::Duration,
 };
@@ -67,6 +67,8 @@ pub const DEFAULT_CONFIG_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/config/plug
 #[cfg(target_arch = "aarch64")]
 const SKYLINE_STARTUP_TRACE_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/startup_trace.txt";
 #[cfg(target_arch = "aarch64")]
+const PANIC_TRACE_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/panic_trace.txt";
+#[cfg(target_arch = "aarch64")]
 const LIVE_SELECT_ACTION_BRINGUP_ENABLED: bool = false;
 #[cfg(target_arch = "aarch64")]
 const LIVE_UPDATE_ACTION_BRINGUP_ENABLED: bool = true;
@@ -77,6 +79,44 @@ static GLOBAL_PLUGIN: LazyLock<Mutex<AdaptiveAiPlugin>> =
 static COMMON_NRO_LOADED: AtomicBool = AtomicBool::new(false);
 #[cfg(target_arch = "aarch64")]
 static UPDATE_ACTION_INSTALLER_THREAD_STARTED: AtomicBool = AtomicBool::new(false);
+#[cfg(target_arch = "aarch64")]
+static SKYLINE_MAIN_START_TIME: AtomicI64 = AtomicI64::new(0);
+#[cfg(target_arch = "aarch64")]
+const HOOK_INSTALLED_SENTINEL_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/hook_installed.txt";
+
+#[cfg(target_arch = "aarch64")]
+fn install_panic_hook() {
+    use std::fs::{self, OpenOptions};
+    use std::io::Write;
+
+    std::panic::set_hook(Box::new(|info| {
+        let path = std::path::Path::new(PANIC_TRACE_PATH);
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+
+        let timestamp = time::OffsetDateTime::now_utc().unix_timestamp();
+        let location = info
+            .location()
+            .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
+            .unwrap_or_else(|| "unknown location".to_string());
+        let payload = if let Some(s) = info.payload().downcast_ref::<&str>() {
+            s.to_string()
+        } else if let Some(s) = info.payload().downcast_ref::<String>() {
+            s.clone()
+        } else {
+            "non-string panic payload".to_string()
+        };
+        let line = format!("[{timestamp}] PANIC at {location}: {payload}\n");
+
+        if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
+            let _ = file.write_all(line.as_bytes());
+            let _ = file.sync_all();
+        }
+
+        skyline::println!("[ssbu_adaptive_ai] PANIC at {location}: {payload}");
+    }));
+}
 
 #[cfg(target_arch = "aarch64")]
 fn append_skyline_startup_trace(phase: &str, detail: impl AsRef<str>) {
@@ -93,6 +133,7 @@ fn append_skyline_startup_trace(phase: &str, detail: impl AsRef<str>) {
     let line = format!("[{timestamp}] {phase}: {}\n", detail.as_ref());
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = file.write_all(line.as_bytes());
+        let _ = file.sync_all();
     }
 }
 
@@ -153,11 +194,58 @@ fn spawn_deferred_hook_installer_thread(kind: HookKind, trace_label: &'static st
 
             if !common_seen && COMMON_NRO_LOADED.load(Ordering::Relaxed) {
                 common_seen = true;
-                append_skyline_startup_trace(
-                    trace_label,
-                    "common observed; waiting before install attempt",
-                );
-                thread::sleep(Duration::from_millis(1500));
+
+                // Timing-based NRO election: the first NRO to call
+                // skyline_main has a LARGER gap between its start time and
+                // common_nro_load (~10s), while the second NRO has a smaller
+                // gap (~6s). Use this to assign roles:
+                //   First NRO (gap >= 7s): short delay, proceeds to install
+                //   Second NRO (gap < 7s): very long delay, then verify
+                let my_start = SKYLINE_MAIN_START_TIME.load(Ordering::Relaxed);
+                let now = OffsetDateTime::now_utc().unix_timestamp();
+                let gap = (now - my_start).unsigned_abs();
+
+                if gap >= 7 {
+                    // First NRO — proceed with short delay
+                    append_skyline_startup_trace(
+                        trace_label,
+                        format!("common observed; gap={gap}s -> FIRST NRO; short delay"),
+                    );
+                    thread::sleep(Duration::from_millis(1500));
+                } else {
+                    // Second NRO — wait long enough for first NRO to finish
+                    append_skyline_startup_trace(
+                        trace_label,
+                        format!("common observed; gap={gap}s -> SECOND NRO; 15s delay then skip"),
+                    );
+                    thread::sleep(Duration::from_secs(15));
+
+                    // After 15s, the first NRO has definitely installed.
+                    // Check the file sentinel (may work now with the long delay)
+                    // and also check in-memory state.
+                    if hook_installed(kind) {
+                        append_skyline_startup_trace(
+                            trace_label,
+                            "second NRO: hook already installed in-memory; skipping",
+                        );
+                        return;
+                    }
+                    if let Ok(content) = std::fs::read_to_string(HOOK_INSTALLED_SENTINEL_PATH) {
+                        if content.trim() == "yes" {
+                            append_skyline_startup_trace(
+                                trace_label,
+                                "second NRO: hook installed by file sentinel; skipping",
+                            );
+                            return;
+                        }
+                    }
+                    // If neither check sees the install, fall through to attempt
+                    // (handles edge case where only one NRO loaded)
+                    append_skyline_startup_trace(
+                        trace_label,
+                        "second NRO: no install detected after 15s; attempting install",
+                    );
+                }
             }
 
             if common_seen {
@@ -168,6 +256,15 @@ fn spawn_deferred_hook_installer_thread(kind: HookKind, trace_label: &'static st
                             format!("attempt={attempt} -> {:?}; {}", entry.status, entry.detail),
                         );
                         if entry.installed() {
+                            // Write file sentinel so other NRO instances know
+                            if let Ok(mut f) = std::fs::OpenOptions::new()
+                                .create(true).write(true).truncate(true)
+                                .open(HOOK_INSTALLED_SENTINEL_PATH)
+                            {
+                                use std::io::Write;
+                                let _ = f.write_all(b"yes");
+                                let _ = f.sync_all();
+                            }
                             skyline::println!(
                                 "[ssbu_adaptive_ai] {} live hook status: {:?} ({})",
                                 kind.symbol_name(),
@@ -650,6 +747,8 @@ pub enum PluginError {
     ObservationTrace(#[from] crate::observer::ObservationTraceError),
     #[error("global hook bridge is not initialized")]
     HookBridgeNotInitialized,
+    #[error("hook bridge lock contended (frame skipped)")]
+    HookBridgeLockContended,
     #[error("a match session is already active")]
     SessionAlreadyActive,
     #[error("no active match session")]
@@ -2841,8 +2940,85 @@ pub fn end_global_match() -> Result<MatchRuntimeSummary, PluginError> {
 }
 
 #[cfg(target_arch = "aarch64")]
+const INIT_SENTINEL_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/init_sentinel.txt";
+
+#[cfg(target_arch = "aarch64")]
 #[skyline::main(name = "ssbu_adaptive_ai")]
 pub fn skyline_main() {
+    // Record start time FIRST — the deferred installer thread uses this
+    // to determine which NRO instance we are (first vs second).
+    let now = OffsetDateTime::now_utc().unix_timestamp();
+    SKYLINE_MAIN_START_TIME.store(now, Ordering::Relaxed);
+
+    // Guard: the Yuzu emulator can invoke skyline_main twice (loading the NRO
+    // into two separate instances with duplicated statics). In-memory AtomicBool
+    // guards don't work across instances, so we use a filesystem-based sentinel.
+    // If the sentinel file was written within the last 15 seconds, this is a
+    // duplicate invocation — bail out to prevent double hook installation.
+    //
+    // NOTE: Build #19-20 proved that file sentinels are NOT reliably visible
+    // across NRO instances in Yuzu's virtual filesystem. The real coordination
+    // happens in the deferred installer thread via timing-based NRO election.
+    // This guard is kept as a best-effort backup.
+    {
+        use std::fs::{self, OpenOptions};
+        use std::io::Write;
+        match fs::read_to_string(INIT_SENTINEL_PATH) {
+            Ok(content) => {
+                match content.trim().parse::<i64>() {
+                    Ok(prev_ts) => {
+                        let delta = (now - prev_ts).unsigned_abs();
+                        if delta < 15 {
+                            append_skyline_startup_trace(
+                                "duplicate_guard",
+                                format!("duplicate skyline_main detected (sentinel delta={delta}s); skipping all init"),
+                            );
+                            skyline::println!(
+                                "[ssbu_adaptive_ai] duplicate skyline_main detected (sentinel delta={delta}s); skipping",
+                            );
+                            return;
+                        } else {
+                            append_skyline_startup_trace(
+                                "init_sentinel_check",
+                                format!("sentinel exists but stale (delta={delta}s); proceeding"),
+                            );
+                        }
+                    }
+                    Err(e) => {
+                        append_skyline_startup_trace(
+                            "init_sentinel_check",
+                            format!("sentinel read but parse failed: content={content:?} err={e}"),
+                        );
+                    }
+                }
+            }
+            Err(e) => {
+                append_skyline_startup_trace(
+                    "init_sentinel_check",
+                    format!("sentinel read failed: {e}"),
+                );
+            }
+        }
+        // Ensure runtime directory exists, then write sentinel with sync_all
+        let sentinel_path = std::path::Path::new(INIT_SENTINEL_PATH);
+        if let Some(parent) = sentinel_path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        if let Ok(mut file) = OpenOptions::new().create(true).write(true).truncate(true).open(INIT_SENTINEL_PATH) {
+            let _ = file.write_all(format!("{now}").as_bytes());
+            let _ = file.sync_all();
+        }
+    }
+
+    install_panic_hook();
+    // Clear the hook-installed sentinel at the start of a fresh session
+    // so the deferred installer thread can proceed in this instance.
+    let _ = std::fs::remove_file(HOOK_INSTALLED_SENTINEL_PATH);
+    if let Some(stale) = crate::skyline_stub::check_stale_breadcrumb() {
+        append_skyline_startup_trace("stale_breadcrumb", &stale);
+        skyline::println!("[ssbu_adaptive_ai] WARNING: stale crash breadcrumb from previous run: {stale}");
+    }
+    crate::skyline_stub::clear_crash_breadcrumb_file();
     crate::skyline_stub::clear_live_aux_hook_trace_once();
     crate::skyline_stub::clear_live_hook_summary_once();
     clear_requested_hook_engine_callbacks(HookKind::SelectAction);
@@ -2989,6 +3165,45 @@ pub fn skyline_main() {
                     "skipped; disabled on aarch64 fallback path",
                 );
             }
+
+            // Startup self-diagnostics: log binary info, loaded config, safety net status
+            append_skyline_startup_trace("binary_info", format!(
+                "build=diagnostic_safety_nets pkg_version={} target_arch={}",
+                env!("CARGO_PKG_VERSION"),
+                std::env::consts::ARCH,
+            ));
+            match with_global_plugin(|plugin| Ok(plugin.config().clone())) {
+                Ok(config) => {
+                    append_skyline_startup_trace("config_loaded", format!(
+                        "data_root={} auto_capture={} write_telemetry={} write_obs_traces={} persona={:?} candidate_mode={:?}",
+                        config.data_root.display(),
+                        config.auto_capture_enabled,
+                        config.write_frame_telemetry,
+                        config.write_observation_traces,
+                        config.active_persona,
+                        config.runtime_candidate_source_mode,
+                    ));
+                    append_skyline_startup_trace("diagnostic_config", format!(
+                        "skip_start_match={} skip_capture={} skip_runtime_flow={} skip_decision_sel={} skip_apply_target={} match_obs_mode={:?} update_action_mode={:?}",
+                        config.diagnostic.skip_start_match,
+                        config.diagnostic.skip_capture_frame,
+                        config.diagnostic.skip_post_capture_runtime_flow,
+                        config.diagnostic.skip_runtime_decision_selection,
+                        config.diagnostic.skip_apply_to_target,
+                        config.diagnostic.match_observation_mode,
+                        config.diagnostic.update_action_mode,
+                    ));
+                }
+                Err(e) => {
+                    append_skyline_startup_trace("config_loaded", format!("failed to read: {e}"));
+                }
+            }
+            append_skyline_startup_trace("safety_nets", concat!(
+                "panic_hook=installed catch_unwind=enabled ",
+                "never_block_lock=enabled hook_summary_flush=enabled ",
+                "sync_all=enabled breadcrumbs=enabled",
+            ));
+            append_skyline_startup_trace("ready", "skyline_main completed successfully");
         }
         Err(error) => {
             append_skyline_startup_trace("initialize_global_runtime", format!("error; {error}"));

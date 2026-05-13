@@ -61,9 +61,50 @@ const FIGHTER_STATUS_KIND_DAMAGE_SLEEP: i32 = 0x1A4;
 const FIGHTER_STATUS_KIND_DAMAGE_SLEEP_FALL: i32 = 0x1A5;
 const FIGHTER_STATUS_KIND_DAMAGE_SLEEP_END: i32 = 0x1A6;
 const FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_JUMP_BOARD: i32 = 0x1BD;
+const FIGHTER_STATUS_KIND_WAIT: i32 = 0x00;
+const FIGHTER_STATUS_KIND_WALK: i32 = 0x01;
+const FIGHTER_STATUS_KIND_DASH: i32 = 0x05;
+const FIGHTER_STATUS_KIND_RUN: i32 = 0x06;
+const FIGHTER_STATUS_KIND_TURN: i32 = 0x08;
+const FIGHTER_STATUS_KIND_SQUAT: i32 = 0x13;
+const FIGHTER_STATUS_KIND_SQUAT_WAIT: i32 = 0x14;
+const FIGHTER_STATUS_KIND_GUARD_ON: i32 = 0x1C;
+const FIGHTER_STATUS_KIND_GUARD: i32 = 0x1D;
+const FIGHTER_STATUS_KIND_GUARD_OFF: i32 = 0x1E;
+const FIGHTER_STATUS_KIND_ESCAPE_F: i32 = 0x1F;
+const FIGHTER_STATUS_KIND_ESCAPE_B: i32 = 0x20;
+const FIGHTER_STATUS_KIND_ESCAPE: i32 = 0x21;
+const FIGHTER_STATUS_KIND_ATTACK: i32 = 0x24;
+const FIGHTER_STATUS_KIND_ATTACK_DASH: i32 = 0x26;
+const FIGHTER_STATUS_KIND_ATTACK_S3: i32 = 0x27;
+const FIGHTER_STATUS_KIND_ATTACK_HI3: i32 = 0x28;
+const FIGHTER_STATUS_KIND_ATTACK_LW3: i32 = 0x29;
+const FIGHTER_STATUS_KIND_ATTACK_S4_START: i32 = 0x2C;
+const FIGHTER_STATUS_KIND_ATTACK_S4: i32 = 0x2D;
+const FIGHTER_STATUS_KIND_ATTACK_HI4_START: i32 = 0x2E;
+const FIGHTER_STATUS_KIND_ATTACK_HI4: i32 = 0x2F;
+const FIGHTER_STATUS_KIND_ATTACK_LW4_START: i32 = 0x30;
+const FIGHTER_STATUS_KIND_ATTACK_LW4: i32 = 0x31;
+const FIGHTER_STATUS_KIND_ATTACK_AIR_N: i32 = 0x37;
+const FIGHTER_STATUS_KIND_ATTACK_AIR_F: i32 = 0x38;
+const FIGHTER_STATUS_KIND_ATTACK_AIR_B: i32 = 0x39;
+const FIGHTER_STATUS_KIND_ATTACK_AIR_HI: i32 = 0x3A;
+const FIGHTER_STATUS_KIND_ATTACK_AIR_LW: i32 = 0x3B;
+const FIGHTER_STATUS_KIND_CATCH: i32 = 0x3C;
+const FIGHTER_STATUS_KIND_SPECIAL_N: i32 = 0x1DB;
+const FIGHTER_STATUS_KIND_SPECIAL_S: i32 = 0x1DC;
+const FIGHTER_STATUS_KIND_SPECIAL_LW: i32 = 0x1DF;
 const FIGHTER_STATUS_KIND_PASS: i32 = 0x74;
+const FIGHTER_STATUS_KIND_CLIFF_CATCH: i32 = 0x78;
+const FIGHTER_STATUS_KIND_CLIFF_WAIT: i32 = 0x79;
+const FIGHTER_STATUS_KIND_CLIFF_CLIMB: i32 = 0x7A;
 const FIGHTER_STATUS_KIND_CLIFF_JUMP1: i32 = 0x7B;
 const FIGHTER_STATUS_KIND_CLIFF_JUMP2: i32 = 0x7C;
+const FIGHTER_STATUS_KIND_CLIFF_ATTACK: i32 = 0x7D;
+const FIGHTER_STATUS_KIND_CLIFF_ESCAPE: i32 = 0x7E;
+const FIGHTER_STATUS_KIND_DEAD: i32 = 0x02;
+const FIGHTER_STATUS_KIND_REBIRTH: i32 = 0x03;
+const FIGHTER_STATUS_KIND_ENTRY: i32 = 0x04;
 
 fn is_damage_reaction_status_kind(status_kind: i32) -> bool {
     matches!(
@@ -110,6 +151,11 @@ fn is_known_airborne_status_kind(status_kind: i32) -> bool {
             | FIGHTER_STATUS_KIND_ESCAPE_AIR
             | FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE
             | FIGHTER_STATUS_KIND_ATTACK_AIR
+            | FIGHTER_STATUS_KIND_ATTACK_AIR_N
+            | FIGHTER_STATUS_KIND_ATTACK_AIR_F
+            | FIGHTER_STATUS_KIND_ATTACK_AIR_B
+            | FIGHTER_STATUS_KIND_ATTACK_AIR_HI
+            | FIGHTER_STATUS_KIND_ATTACK_AIR_LW
             | FIGHTER_STATUS_KIND_PASS
             | FIGHTER_STATUS_KIND_CLIFF_JUMP1
             | FIGHTER_STATUS_KIND_CLIFF_JUMP2
@@ -126,6 +172,15 @@ fn is_known_grounded_status_kind(status_kind: i32) -> bool {
             | FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR
             | FIGHTER_STATUS_KIND_LANDING_FALL_SPECIAL
             | FIGHTER_STATUS_KIND_LANDING_DAMAGE_LIGHT
+            | FIGHTER_STATUS_KIND_GUARD_ON
+            | FIGHTER_STATUS_KIND_GUARD
+            | FIGHTER_STATUS_KIND_GUARD_OFF
+            | FIGHTER_STATUS_KIND_ESCAPE_F
+            | FIGHTER_STATUS_KIND_ESCAPE_B
+            | FIGHTER_STATUS_KIND_ESCAPE
+            | FIGHTER_STATUS_KIND_CLIFF_CLIMB
+            | FIGHTER_STATUS_KIND_CLIFF_ATTACK
+            | FIGHTER_STATUS_KIND_CLIFF_ESCAPE
     )
 }
 
@@ -141,6 +196,89 @@ fn infer_safe_airborne_state(status_kind: i32, position_y: f32, velocity_y: f32)
     }
 }
 
+fn is_cliff_status_kind(status_kind: i32) -> bool {
+    matches!(
+        status_kind,
+        FIGHTER_STATUS_KIND_CLIFF_CATCH
+            | FIGHTER_STATUS_KIND_CLIFF_WAIT
+    )
+}
+
+/// Translate a numeric SSBU `status_kind` into a human-readable action label
+/// that the `OpponentEventDetector` can pattern-match against.  Unknown status
+/// kinds fall through to `"status_{status_kind}"` which is silently ignored by
+/// the detector — no habits are lost, they are simply unrecognised.
+fn status_kind_to_action_label(status_kind: i32) -> String {
+    match status_kind {
+        FIGHTER_STATUS_KIND_WAIT => "wait".into(),
+        FIGHTER_STATUS_KIND_WALK => "walk".into(),
+        FIGHTER_STATUS_KIND_DASH => "dash".into(),
+        FIGHTER_STATUS_KIND_RUN => "run".into(),
+        FIGHTER_STATUS_KIND_TURN => "turn".into(),
+        FIGHTER_STATUS_KIND_SQUAT => "squat".into(),
+        FIGHTER_STATUS_KIND_SQUAT_WAIT => "squat_wait".into(),
+        FIGHTER_STATUS_KIND_JUMP_SQUAT => "jump_squat".into(),
+        FIGHTER_STATUS_KIND_JUMP => "jump".into(),
+        FIGHTER_STATUS_KIND_JUMP_AERIAL => "jump_aerial".into(),
+        FIGHTER_STATUS_KIND_FALL => "fall".into(),
+        FIGHTER_STATUS_KIND_FALL_AERIAL => "fall_aerial".into(),
+        FIGHTER_STATUS_KIND_FALL_SPECIAL => "fall_special".into(),
+        FIGHTER_STATUS_KIND_LANDING => "landing".into(),
+        FIGHTER_STATUS_KIND_LANDING_LIGHT => "landing_light".into(),
+        FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR => "landing_attack_air".into(),
+        FIGHTER_STATUS_KIND_LANDING_FALL_SPECIAL => "landing_fall_special".into(),
+        FIGHTER_STATUS_KIND_LANDING_DAMAGE_LIGHT => "landing_damage_light".into(),
+        FIGHTER_STATUS_KIND_GUARD_ON => "guard_on".into(),
+        FIGHTER_STATUS_KIND_GUARD => "guard".into(),
+        FIGHTER_STATUS_KIND_GUARD_OFF => "guard_off".into(),
+        FIGHTER_STATUS_KIND_ESCAPE_F => "escape_f".into(),
+        FIGHTER_STATUS_KIND_ESCAPE_B => "escape_b".into(),
+        FIGHTER_STATUS_KIND_ESCAPE => "escape".into(),
+        FIGHTER_STATUS_KIND_ESCAPE_AIR => "escape_air".into(),
+        FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE => "escape_air_slide".into(),
+        FIGHTER_STATUS_KIND_ATTACK => "attack".into(),
+        FIGHTER_STATUS_KIND_ATTACK_DASH => "attack_dash".into(),
+        FIGHTER_STATUS_KIND_ATTACK_S3 => "attack_s3".into(),
+        FIGHTER_STATUS_KIND_ATTACK_HI3 => "attack_hi3".into(),
+        FIGHTER_STATUS_KIND_ATTACK_LW3 => "attack_lw3".into(),
+        FIGHTER_STATUS_KIND_ATTACK_S4_START => "attack_s4_start".into(),
+        FIGHTER_STATUS_KIND_ATTACK_S4 => "attack_s4".into(),
+        FIGHTER_STATUS_KIND_ATTACK_HI4_START => "attack_hi4_start".into(),
+        FIGHTER_STATUS_KIND_ATTACK_HI4 => "attack_hi4".into(),
+        FIGHTER_STATUS_KIND_ATTACK_LW4_START => "attack_lw4_start".into(),
+        FIGHTER_STATUS_KIND_ATTACK_LW4 => "attack_lw4".into(),
+        FIGHTER_STATUS_KIND_ATTACK_AIR => "attack_air".into(),
+        FIGHTER_STATUS_KIND_ATTACK_AIR_N => "attack_air_n".into(),
+        FIGHTER_STATUS_KIND_ATTACK_AIR_F => "attack_air_f".into(),
+        FIGHTER_STATUS_KIND_ATTACK_AIR_B => "attack_air_b".into(),
+        FIGHTER_STATUS_KIND_ATTACK_AIR_HI => "attack_air_hi".into(),
+        FIGHTER_STATUS_KIND_ATTACK_AIR_LW => "attack_air_lw".into(),
+        FIGHTER_STATUS_KIND_CATCH => "catch".into(),
+        FIGHTER_STATUS_KIND_SPECIAL_N => "special_n".into(),
+        FIGHTER_STATUS_KIND_SPECIAL_S => "special_s".into(),
+        FIGHTER_STATUS_KIND_SPECIAL_HI => "special_hi".into(),
+        FIGHTER_STATUS_KIND_SPECIAL_LW => "special_lw".into(),
+        FIGHTER_STATUS_KIND_PASS => "pass".into(),
+        FIGHTER_STATUS_KIND_CLIFF_CATCH => "cliff_catch".into(),
+        FIGHTER_STATUS_KIND_CLIFF_WAIT => "cliff_wait".into(),
+        FIGHTER_STATUS_KIND_CLIFF_CLIMB => "cliff_climb".into(),
+        FIGHTER_STATUS_KIND_CLIFF_JUMP1 => "cliff_jump1".into(),
+        FIGHTER_STATUS_KIND_CLIFF_JUMP2 => "cliff_jump2".into(),
+        FIGHTER_STATUS_KIND_CLIFF_ATTACK => "cliff_attack".into(),
+        FIGHTER_STATUS_KIND_CLIFF_ESCAPE => "cliff_escape".into(),
+        FIGHTER_STATUS_KIND_DEAD => "dead".into(),
+        FIGHTER_STATUS_KIND_REBIRTH => "rebirth".into(),
+        FIGHTER_STATUS_KIND_ENTRY => "entry".into(),
+        FIGHTER_STATUS_KIND_DAMAGE => "damage".into(),
+        FIGHTER_STATUS_KIND_DAMAGE_AIR => "damage_air".into(),
+        FIGHTER_STATUS_KIND_DAMAGE_FLY => "damage_fly".into(),
+        FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL => "damage_fly_roll".into(),
+        FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR => "damage_fly_meteor".into(),
+        FIGHTER_STATUS_KIND_DAMAGE_FALL => "damage_fall".into(),
+        _ => format!("status_{status_kind}"),
+    }
+}
+
 #[cfg(target_arch = "aarch64")]
 enum LiveFrameTickDiagnosticMode {
     Lightweight,
@@ -153,16 +291,19 @@ enum LiveFrameTickDiagnosticMode {
 }
 
 #[cfg(target_arch = "aarch64")]
+// Build #27: upgraded from Lightweight to Full now that Build #26 proved the
+// off-thread observation channel is stable. Fighter data is needed for the
+// adaptive pipeline (habit detection, profile learning, policy decisions).
 const LIVE_UPDATE_ACTION_DIAGNOSTIC_FRAME_TICK_MODE: LiveFrameTickDiagnosticMode =
-    LiveFrameTickDiagnosticMode::Lightweight;
+    LiveFrameTickDiagnosticMode::Full;
 #[cfg(not(target_arch = "aarch64"))]
 const LIVE_UPDATE_ACTION_DIAGNOSTIC_FRAME_TICK_MODE: LiveFrameTickDiagnosticMode =
     LiveFrameTickDiagnosticMode::Full;
 #[cfg(target_arch = "aarch64")]
-// The current bring-up build only needs frame indexing. Keep identity/input
-// reads off the live update_action context until the rendering corruption is
-// proven gone.
-const LIVE_UPDATE_ACTION_DIAGNOSTIC_MINIMAL_CALLBACK_SURFACE: bool = true;
+// Build #27: enabled full callback surface. The off-thread channel means the
+// bridge Mutex is never held from the hot-path thread, so reading identity
+// and input is safe.
+const LIVE_UPDATE_ACTION_DIAGNOSTIC_MINIMAL_CALLBACK_SURFACE: bool = false;
 #[cfg(not(target_arch = "aarch64"))]
 const LIVE_UPDATE_ACTION_DIAGNOSTIC_MINIMAL_CALLBACK_SURFACE: bool = false;
 
@@ -484,6 +625,8 @@ fn ai_situation(state: *mut LuaState, status_kind: i32, position_y: f32) -> Situ
 
     if is_damage_reaction_status_kind(status_kind) {
         Situation::Hitstun
+    } else if is_cliff_status_kind(status_kind) {
+        Situation::HangingLedge
     } else if position_y < -10.0 {
         Situation::Offstage
     } else if airborne {
@@ -499,6 +642,8 @@ fn target_situation(state: *mut LuaState, status_kind: i32, position_y: f32) -> 
 
     if is_damage_reaction_status_kind(status_kind) {
         Situation::Hitstun
+    } else if is_cliff_status_kind(status_kind) {
+        Situation::HangingLedge
     } else if position_y < -10.0 {
         Situation::Offstage
     } else if airborne {
@@ -614,7 +759,7 @@ fn build_ai_fighter_state_kinematics_plus_status(
     input: InputSample,
 ) -> RawFighterState {
     let mut fighter = build_ai_fighter_state_kinematics_only(state, input);
-    fighter.action = format!("status_{}", unsafe { ffi::ai::status_kind(state) });
+    fighter.action = status_kind_to_action_label(unsafe { ffi::ai::status_kind(state) });
     fighter
 }
 
@@ -626,7 +771,7 @@ fn build_ai_fighter_state_kinematics_plus_status_and_damage(
     let mut fighter = build_ai_fighter_state_kinematics_only(state, input);
     let status_kind = unsafe { ffi::ai::status_kind(state) };
     let damaged = is_damage_reaction_status_kind(status_kind);
-    fighter.action = format!("status_{status_kind}");
+    fighter.action = status_kind_to_action_label(status_kind);
     fighter.hitstun_frames = damaged.then_some(1);
     fighter.situation = if damaged {
         Situation::Hitstun
@@ -646,10 +791,12 @@ fn build_ai_fighter_state_kinematics_plus_status_and_air_state(
     let damaged = is_damage_reaction_status_kind(status_kind);
     let airborne = infer_safe_airborne_state(status_kind, fighter.position_y, fighter.velocity_y);
 
-    fighter.action = format!("status_{status_kind}");
+    fighter.action = status_kind_to_action_label(status_kind);
     fighter.hitstun_frames = damaged.then_some(1);
     fighter.situation = if damaged {
         Situation::Hitstun
+    } else if is_cliff_status_kind(status_kind) {
+        Situation::HangingLedge
     } else if fighter.position_y < -10.0 {
         Situation::Offstage
     } else if airborne {
@@ -700,7 +847,7 @@ fn build_target_fighter_state(state: *mut LuaState) -> RawFighterState {
         },
         stock_count: 3,
         action: if let Some(status_kind) = target_status_kind {
-            format!("status_{status_kind}")
+            status_kind_to_action_label(status_kind)
         } else {
             "status_unknown".to_string()
         },

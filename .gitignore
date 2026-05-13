@@ -23,3 +23,8 @@ profiles/
 .DS_Store
 Thumbs.db
 .vscode/
+nul
+
+# Session state (internal only)
+SESSION_HANDOFF.md
+SESSION_HANDOFF_PROMPT.md

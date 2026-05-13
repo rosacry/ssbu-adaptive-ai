@@ -13,6 +13,8 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 #[cfg(any(target_arch = "aarch64", test))]
 use std::sync::Mutex;
 use std::sync::{LazyLock, RwLock};
+#[cfg(target_arch = "aarch64")]
+use std::sync::mpsc;
 
 use adaptive_core::{
     identity::OpponentIdentity,
@@ -122,9 +124,26 @@ static LIVE_HOOK_SUMMARY_HOOK_BRIDGE_CONTENDED_COUNT: AtomicUsize = AtomicUsize:
 #[cfg(target_arch = "aarch64")]
 static LIVE_HOOK_SUMMARY_POST_SESSION_SKIP_COUNT: AtomicUsize = AtomicUsize::new(0);
 #[cfg(target_arch = "aarch64")]
+static LIVE_HOOK_SUMMARY_PANIC_CAUGHT_COUNT: AtomicUsize = AtomicUsize::new(0);
+#[cfg(target_arch = "aarch64")]
 static LIVE_HOOK_SUMMARY_MAX_FRAME_INDEX: AtomicU64 = AtomicU64::new(0);
 #[cfg(target_arch = "aarch64")]
 static LIVE_HOOK_SUMMARY_LAST_FLUSH_ENTRY_BUCKET: AtomicUsize = AtomicUsize::new(0);
+#[cfg(target_arch = "aarch64")]
+const CRASH_BREADCRUMB_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/crash_breadcrumb.txt";
+#[cfg(target_arch = "aarch64")]
+static CRASH_BREADCRUMB: AtomicU8 = AtomicU8::new(0);
+// Breadcrumb phase values:
+// 0 = idle/returned from hook
+// 1 = entered update_action stub
+// 2 = original trampoline returned
+// 3 = entered diagnostic logic (inside catch_unwind)
+// 4 = about to call callbacks.frame_tick() (reads game memory)
+// 5 = before callbacks.snapshot_owned_context() (copies game state)
+// 6 = after callbacks.snapshot_owned_context()
+// 7 = before owned invoke (full pipeline execution)
+// 10 = entered select_action stub
+// 20 = entered update_interrupt stub
 #[cfg(target_arch = "aarch64")]
 const LIVE_UPDATE_ACTION_TRACE_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/live_update_action_trace.txt";
 #[cfg(target_arch = "aarch64")]
@@ -138,9 +157,11 @@ const LIVE_AUX_HOOK_TRACE_MAX_LINES: usize = 128;
 #[cfg(target_arch = "aarch64")]
 const LIVE_HOOK_SUMMARY_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/live_hook_summary.txt";
 #[cfg(target_arch = "aarch64")]
+const DRAIN_ERROR_LOG_PATH: &str = "sd:/ultimate/ssbu-adaptive-ai/runtime/drain_errors.txt";
+#[cfg(target_arch = "aarch64")]
 // Keep diagnostics in memory by default on Switch; hook-context file I/O has
 // repeatedly been an instability source while bring-up is still in progress.
-const LIVE_HOOK_SUMMARY_ENABLED: bool = false;
+const LIVE_HOOK_SUMMARY_ENABLED: bool = true;
 static DIAGNOSTIC_SKIP_SELECT_ACTION_CALLBACKS: AtomicBool = AtomicBool::new(false);
 static DIAGNOSTIC_SKIP_UPDATE_INTERRUPT_CALLBACKS: AtomicBool = AtomicBool::new(false);
 #[cfg(target_arch = "aarch64")]
@@ -149,6 +170,48 @@ static DIAGNOSTIC_SKIP_OWNED_CONTEXT_SNAPSHOT: AtomicBool = AtomicBool::new(fals
 static DIAGNOSTIC_SKIP_OWNED_CONTEXT_INVOKE: AtomicBool = AtomicBool::new(false);
 // Encode DiagnosticUpdateActionMode as u8: 0=Disabled, 1=SkipCallbacks, 2=OwnedInvokeNoWriteback, 3=OwnedInvokeWithWriteback
 static DIAGNOSTIC_UPDATE_ACTION_MODE: AtomicU8 = AtomicU8::new(2);
+
+// Build #26: off-thread observation channel. The stub sends MatchObservation
+// through a lock-free mpsc channel; a background thread drains into the bridge.
+// This keeps the hot-path thread completely free of Mutex contention.
+#[cfg(target_arch = "aarch64")]
+static OBSERVATION_CHANNEL: LazyLock<(
+    Mutex<mpsc::Sender<crate::observer::MatchObservation>>,
+    Mutex<Option<std::thread::JoinHandle<()>>>,
+)> = LazyLock::new(|| {
+    let (tx, rx) = mpsc::channel::<crate::observer::MatchObservation>();
+    let handle = std::thread::Builder::new()
+        .name("observation-drain".to_string())
+        .spawn(move || {
+            while let Ok(observation) = rx.recv() {
+                // Build #28: log pipeline errors instead of silently discarding.
+                if let Err(e) = crate::hook_bridge::ingest_global_match_observation_with_runtime_suggestion(
+                    observation,
+                ) {
+                    let timestamp = time::OffsetDateTime::now_utc().unix_timestamp();
+                    let line = format!("[{timestamp}] drain_thread pipeline error: {e}\n");
+                    if let Ok(mut file) = std::fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(DRAIN_ERROR_LOG_PATH)
+                    {
+                        let _ = file.write_all(line.as_bytes());
+                    }
+                }
+            }
+        })
+        .expect("spawn observation drain thread");
+    (Mutex::new(tx), Mutex::new(Some(handle)))
+});
+
+#[cfg(target_arch = "aarch64")]
+fn send_observation_to_drain(observation: crate::observer::MatchObservation) {
+    // Access the sender — this Mutex is only contended between fighter threads
+    // doing try_lock, never with the bridge. Use try_lock to stay non-blocking.
+    if let Ok(tx) = OBSERVATION_CHANNEL.0.try_lock() {
+        let _ = tx.send(observation);
+    }
+}
 
 pub(crate) fn apply_diagnostic_config(config: &crate::config::DiagnosticConfig) {
     use std::sync::atomic::Ordering::Relaxed;
@@ -188,6 +251,7 @@ pub(crate) fn append_live_update_action_trace(detail: impl AsRef<str>) {
     let line = format!("[{timestamp}] {}\n", detail.as_ref());
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = file.write_all(line.as_bytes());
+        let _ = file.sync_all();
     }
 }
 
@@ -324,7 +388,7 @@ fn maybe_flush_live_hook_summary(reason: &str) {
             "update_action_entries={} snapshot_frame0={} snapshot_frame1={} snapshot_other={} ",
             "owned_invokes={} duplicate_global_skips={} max_frame={} ",
             "select_action_entries={} update_interrupt_entries={} ",
-            "hook_bridge_actions={} hook_bridge_contentions={} post_session_skips={}\n"
+            "hook_bridge_actions={} hook_bridge_contentions={} post_session_skips={} panic_caught={}\n"
         ),
         timestamp,
         reason,
@@ -340,6 +404,7 @@ fn maybe_flush_live_hook_summary(reason: &str) {
         LIVE_HOOK_SUMMARY_HOOK_BRIDGE_ACTION_COUNT.load(Ordering::Relaxed),
         LIVE_HOOK_SUMMARY_HOOK_BRIDGE_CONTENDED_COUNT.load(Ordering::Relaxed),
         LIVE_HOOK_SUMMARY_POST_SESSION_SKIP_COUNT.load(Ordering::Relaxed),
+        LIVE_HOOK_SUMMARY_PANIC_CAUGHT_COUNT.load(Ordering::Relaxed),
     );
 
     if let Ok(mut file) = OpenOptions::new()
@@ -349,7 +414,10 @@ fn maybe_flush_live_hook_summary(reason: &str) {
         .open(path)
     {
         let _ = file.write_all(line.as_bytes());
+        let _ = file.sync_all();
     }
+
+    flush_crash_breadcrumb();
 }
 
 #[cfg(not(target_arch = "aarch64"))]
@@ -448,6 +516,62 @@ pub(crate) fn note_live_hook_summary_post_session_skip() {
 pub(crate) fn note_live_hook_summary_post_session_skip() {}
 
 #[cfg(target_arch = "aarch64")]
+pub(crate) fn note_live_hook_summary_panic_caught() {
+    LIVE_HOOK_SUMMARY_PANIC_CAUGHT_COUNT.fetch_add(1, Ordering::Relaxed);
+    maybe_flush_live_hook_summary("panic_caught");
+}
+
+#[cfg(not(target_arch = "aarch64"))]
+pub(crate) fn note_live_hook_summary_panic_caught() {}
+
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn set_crash_breadcrumb(phase: u8) {
+    CRASH_BREADCRUMB.store(phase, Ordering::Relaxed);
+}
+
+#[cfg(not(target_arch = "aarch64"))]
+pub(crate) fn set_crash_breadcrumb(_phase: u8) {}
+
+// Build #12 proved that per-frame flush_crash_breadcrumb() calls with sync_all()
+// are REQUIRED for match stability. Builds #13-#15 demonstrated that removing
+// the calls, rate-limiting them, or removing sync_all() all cause freezes.
+// The sync_all() acts as a blocking timing barrier that throttles the hook,
+// preventing a race condition between the plugin and the game engine.
+// This causes occasional FPS drops but is currently necessary for stability.
+// Future optimization: replace with a lighter synchronization primitive.
+#[cfg(target_arch = "aarch64")]
+fn flush_crash_breadcrumb() {
+    let phase = CRASH_BREADCRUMB.load(Ordering::Relaxed);
+    let max_frame = LIVE_HOOK_SUMMARY_MAX_FRAME_INDEX.load(Ordering::Relaxed);
+    let entries = LIVE_HOOK_SUMMARY_UPDATE_ACTION_ENTRY_COUNT.load(Ordering::Relaxed);
+    let path = Path::new(CRASH_BREADCRUMB_PATH);
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let timestamp = OffsetDateTime::now_utc().unix_timestamp();
+    let line = format!("[{timestamp}] breadcrumb={phase} max_frame={max_frame} entries={entries}\n");
+    if let Ok(mut file) = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(true)
+        .open(path)
+    {
+        let _ = file.write_all(line.as_bytes());
+        let _ = file.sync_all();
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn check_stale_breadcrumb() -> Option<String> {
+    std::fs::read_to_string(CRASH_BREADCRUMB_PATH).ok()
+}
+
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn clear_crash_breadcrumb_file() {
+    let _ = std::fs::remove_file(CRASH_BREADCRUMB_PATH);
+}
+
+#[cfg(target_arch = "aarch64")]
 pub(crate) fn append_live_aux_hook_trace(detail: impl AsRef<str>) {
     if !LIVE_AUX_HOOK_TRACE_ENABLED {
         let _ = detail;
@@ -468,6 +592,7 @@ pub(crate) fn append_live_aux_hook_trace(detail: impl AsRef<str>) {
     let line = format!("[{timestamp}] {}\n", detail.as_ref());
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = file.write_all(line.as_bytes());
+        let _ = file.sync_all();
     }
 }
 
@@ -563,10 +688,24 @@ fn should_process_live_update_action_frame_globally(frame_index: u64) -> bool {
         .lock()
         .expect("live update_action global frame dispatch lock poisoned");
 
-    if entry
-        .max_processed_frame_index
-        .is_some_and(|max| frame_index <= max)
-    {
+    // Build #28: match-boundary reset. When frame_index drops to 0 after
+    // gameplay (max > 0), a match just ended. Reset the dispatch and allow
+    // this Loading-phase observation through so the coordinator calls
+    // end_match(), which persists deferred captures and saves the profile.
+    if frame_index == 0 && entry.max_processed_frame_index.is_some_and(|max| max > 0) {
+        *entry = LiveUpdateActionFrameDispatchEntry::default();
+        entry.max_processed_frame_index = Some(0);
+        return true;
+    }
+
+    // Build #28: changed from monotonic-max gate (frame_index <= max → skip)
+    // to consecutive-duplicate gate (frame_index == last → skip). The old
+    // max-based gate had a race condition where out-of-order thread scheduling
+    // let a high frame_index set the max before lower frames were processed,
+    // reducing ~82 unique frames to only ~5 owned_invokes. The new approach
+    // deduplicates consecutive identical frame_indices while allowing all
+    // distinct frames through regardless of ordering.
+    if entry.max_processed_frame_index == Some(frame_index) {
         if entry.last_duplicate_logged_frame_index != Some(frame_index) {
             entry.last_duplicate_logged_frame_index = Some(frame_index);
             note_live_hook_summary_update_action_duplicate_global_skip();
@@ -2449,17 +2588,25 @@ pub unsafe extern "C" fn skyline_select_action_replacement_stub(opaque_ai_contex
         return;
     }
 
-    note_live_hook_summary_select_action_entry();
-    append_live_aux_hook_trace(format!(
-        "select_action: replacement entry callbacks_registered={}",
-        registered_select_action_raw_engine_callbacks().is_some()
-    ));
-    if !DIAGNOSTIC_SKIP_SELECT_ACTION_CALLBACKS.load(Ordering::Relaxed) {
-        let result = unsafe { invoke_registered_select_action_raw_engine_callbacks(opaque_ai_context) };
+    let ctx_addr = opaque_ai_context as usize;
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let opaque_ai_context = ctx_addr as *mut c_void;
+        set_crash_breadcrumb(10); // entered select_action
+        note_live_hook_summary_select_action_entry();
         append_live_aux_hook_trace(format!(
-            "select_action: registered callback invoke ok={}",
-            result.is_ok()
+            "select_action: replacement entry callbacks_registered={}",
+            registered_select_action_raw_engine_callbacks().is_some()
         ));
+        if !DIAGNOSTIC_SKIP_SELECT_ACTION_CALLBACKS.load(Ordering::Relaxed) {
+            let result = unsafe { invoke_registered_select_action_raw_engine_callbacks(opaque_ai_context) };
+            append_live_aux_hook_trace(format!(
+                "select_action: registered callback invoke ok={}",
+                result.is_ok()
+            ));
+        }
+    }));
+    if result.is_err() {
+        note_live_hook_summary_panic_caught();
     }
 
     #[cfg(target_arch = "aarch64")]
@@ -2486,202 +2633,89 @@ pub unsafe extern "C" fn skyline_update_action_replacement_stub(
         return SkylineAarch64IndirectL2cValue::default();
     }
 
-    note_live_hook_summary_update_action_entry();
-    if !FIRST_LIVE_UPDATE_ACTION_ENTRY_LOGGED.swap(true, Ordering::Relaxed) {
-        append_live_update_action_trace(format!("entry: opaque_ai_context={opaque_ai_context:p}"));
-    }
-
-    if !FIRST_LIVE_UPDATE_ACTION_BEFORE_ORIGINAL_LOGGED.swap(true, Ordering::Relaxed) {
-        append_live_update_action_trace("before original trampoline");
-    }
-
+    // Call original trampoline first (preserves original AI behavior).
     let original_result = match unsafe { call_original_update_action_hook(opaque_ai_context.cast()) } {
         Some(result) => result,
-        None => {
-            append_live_update_action_trace("original trampoline missing; returning default");
-            SkylineAarch64IndirectL2cValue::default()
-        }
+        None => return SkylineAarch64IndirectL2cValue::default(),
     };
 
-    if !FIRST_LIVE_UPDATE_ACTION_AFTER_ORIGINAL_LOGGED.swap(true, Ordering::Relaxed) {
-        append_live_update_action_trace("after original trampoline");
+    // Diagnostic mode dispatch (0=Disabled, 1=SkipCallbacks,
+    // 2=OwnedInvokeNoWriteback, 3=OwnedInvokeWithWriteback).
+    let mode = DIAGNOSTIC_UPDATE_ACTION_MODE.load(Ordering::Relaxed);
+    if mode == 0 {
+        return original_result;
     }
 
-    match DIAGNOSTIC_UPDATE_ACTION_MODE.load(Ordering::Relaxed) {
-        0 => {} // Disabled
-        1 => { // SkipCallbacks
-            if !FIRST_LIVE_UPDATE_ACTION_CALLBACKS_SKIPPED_LOGGED.swap(true, Ordering::Relaxed) {
-                append_live_update_action_trace(
-                    "diagnostic mode: skipping registered live update_action callbacks",
-                );
-            }
-            return original_result;
-        }
-        2 | 3 => { // OwnedInvokeNoWriteback | OwnedInvokeWithWriteback
-            let Some(callbacks) = registered_update_action_raw_engine_callbacks() else {
-                append_live_update_action_trace(
-                    "diagnostic mode: registered update_action callbacks missing",
-                );
-                return original_result;
-            };
+    set_crash_breadcrumb(1);
+    // Build #23: removed per-frame flush_crash_breadcrumb(). The Build #12 theory that
+    // sync_all() was required for stability was invalidated — the freezes were caused by
+    // the stale duplicate NRO, not missing sync_all. Breadcrumb is still flushed
+    // periodically via maybe_flush_live_hook_summary() at log2 thresholds.
+    note_live_hook_summary_update_action_entry();
 
-            if DIAGNOSTIC_SKIP_OWNED_CONTEXT_SNAPSHOT.load(Ordering::Relaxed) {
-                return original_result;
-            }
-
-            if cfg!(target_arch = "aarch64") {
-                let frame_index = (callbacks.frame_tick)(opaque_ai_context.cast_const()).frame_index;
-
-                if should_reset_live_update_action_global_frame_dispatch(
-                    frame_index,
-                    crate::hook_bridge::global_hook_bridge_has_active_session(),
-                ) {
-                    reset_live_update_action_frame_dispatch();
-                    reset_live_update_action_global_frame_dispatch();
-                    if !FIRST_LIVE_UPDATE_ACTION_PREMATCH_SKIP_LOGGED.swap(true, Ordering::Relaxed) {
-                        append_live_update_action_trace(
-                            "diagnostic mode: skipping pre-snapshot path for frame=0 pre-match context",
-                        );
-                    }
-                    return original_result;
-                }
-
-                if frame_index == 0 {
-                    return original_result;
-                }
-
-                if LIVE_UPDATE_ACTION_DIAGNOSTIC_MAX_PROCESSED_FRAME_INDEX
-                    .is_some_and(|max_frame_index| frame_index > max_frame_index)
-                {
-                    return original_result;
-                }
-
-                if !should_process_live_update_action_frame_globally(frame_index) {
-                    return original_result;
-                }
-            }
-
-            let mut owned = unsafe { callbacks.snapshot_owned_context(opaque_ai_context) };
-            note_live_hook_summary_update_action_snapshot(owned.frame_tick.frame_index);
-            if !FIRST_LIVE_UPDATE_ACTION_FRAME0_SNAPSHOT_LOGGED.swap(true, Ordering::Relaxed) {
-                append_live_update_action_trace(format!(
-                    "diagnostic mode: snapshot_owned_context ok frame={} phase={:?}",
-                    owned.frame_tick.frame_index, owned.phase
-                ));
-            }
-
-            if DIAGNOSTIC_SKIP_OWNED_CONTEXT_INVOKE.load(Ordering::Relaxed) {
-                append_live_update_action_trace(
-                    "diagnostic mode: skipping owned invoke after snapshot",
-                );
-                return original_result;
-            }
-
-            if should_reset_live_update_action_global_frame_dispatch(
-                owned.frame_tick.frame_index,
-                crate::hook_bridge::global_hook_bridge_has_active_session(),
-            ) {
-                reset_live_update_action_frame_dispatch();
-                reset_live_update_action_global_frame_dispatch();
-                if !FIRST_LIVE_UPDATE_ACTION_PREMATCH_SKIP_LOGGED.swap(true, Ordering::Relaxed) {
-                    append_live_update_action_trace(
-                        "diagnostic mode: skipping live callback path for frame=0 pre-match context",
-                    );
-                }
-                return original_result;
-            }
-
-            if owned.frame_tick.frame_index == 0 {
-                return original_result;
-            }
-
-            if LIVE_UPDATE_ACTION_DIAGNOSTIC_MAX_PROCESSED_FRAME_INDEX
-                .is_some_and(|max_frame_index| owned.frame_tick.frame_index > max_frame_index)
-            {
-                return original_result;
-            }
-
-            if DIAGNOSTIC_UPDATE_ACTION_MODE.load(Ordering::Relaxed) == 2 // OwnedInvokeNoWriteback
-                && !should_process_live_update_action_frame(
-                opaque_ai_context as usize,
-                owned.frame_tick.frame_index,
-            ) {
-                return original_result;
-            }
-
-            note_live_hook_summary_update_action_owned_invoke();
-            append_live_update_action_trace(
-                "diagnostic mode: direct typed owned update_action invoke begin",
-            );
-            match run_update_action_hook_stub_with_typed_frame_context(&mut owned) {
-                Ok(result) => {
-                    append_live_update_action_trace_lazy(|| {
-                        format!(
-                            "diagnostic mode: owned invoke ok override_applied={} action={} phase={:?}",
-                            result.override_applied(),
-                            result.action_id.as_deref().unwrap_or("unknown"),
-                            result.phase
-                        )
-                    });
-                }
-                Err(error) => {
-                    append_live_update_action_trace_lazy(|| {
-                        format!("diagnostic mode: owned invoke error: {error}")
-                    });
-                    return original_result;
-                }
-            }
-
-            if DIAGNOSTIC_UPDATE_ACTION_MODE.load(Ordering::Relaxed) == 3 // OwnedInvokeWithWriteback
-            {
-                append_live_update_action_trace("diagnostic mode: apply_owned_context start");
-                unsafe { callbacks.apply_owned_context(opaque_ai_context, &owned) };
-                append_live_update_action_trace("diagnostic mode: apply_owned_context ok");
-            } else {
-                append_live_update_action_trace(
-                    "diagnostic mode: skipping apply_owned_context write-back",
-                );
-            }
-
-            return original_result;
-        }
-        _ => {} // Default: treat as Disabled (no-op), same as OwnedInvokeNoWriteback fallthrough
+    if mode == 1 {
+        set_crash_breadcrumb(0);
+        return original_result;
     }
 
-    match unsafe { invoke_registered_update_action_raw_engine_callbacks(opaque_ai_context) } {
-        Ok(result) => {
-            if !FIRST_LIVE_UPDATE_ACTION_INVOKE_LOGGED.swap(true, Ordering::Relaxed) {
-                append_live_update_action_trace(format!(
-                    "invoke ok: override_applied={} action={} phase={:?}",
-                    result.override_applied(),
-                    result.action_id.as_deref().unwrap_or("unknown"),
-                    result.phase
-                ));
-            }
-            if result.override_applied()
-                && !FIRST_LIVE_UPDATE_ACTION_OVERRIDE_LOGGED.swap(true, Ordering::Relaxed)
-            {
-                append_live_update_action_trace(format!(
-                    "first override applied: action={} phase={:?}",
-                    result.action_id.as_deref().unwrap_or("unknown"),
-                    result.phase
-                ));
-                skyline::println!(
-                    "[ssbu_adaptive_ai] first live update_action override applied: action={} phase={:?}",
-                    result.action_id.as_deref().unwrap_or("unknown"),
-                    result.phase
-                );
-            }
+    // Modes 2-3: owned-context pipeline.
+    let ctx_addr = opaque_ai_context as usize;
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let opaque_ai_context = ctx_addr as *mut c_void;
+
+        set_crash_breadcrumb(2);
+
+        let callbacks = match registered_update_action_raw_engine_callbacks() {
+            Some(cb) => cb,
+            None => return,
+        };
+
+        if DIAGNOSTIC_SKIP_OWNED_CONTEXT_SNAPSHOT.load(Ordering::Relaxed) {
+            set_crash_breadcrumb(0);
+            return;
         }
-        Err(error) => {
-            if !FIRST_LIVE_UPDATE_ACTION_ERROR_LOGGED.swap(true, Ordering::Relaxed) {
-                append_live_update_action_trace(format!("invoke error: {error}"));
-                skyline::println!(
-                    "[ssbu_adaptive_ai] update_action live hook invoke failed: {error}"
-                );
-            }
+
+        // Snapshot game state into an owned Rust struct.
+        set_crash_breadcrumb(5);
+        let mut owned = unsafe { callbacks.snapshot_owned_context(opaque_ai_context) };
+        set_crash_breadcrumb(6);
+
+        let frame_index = owned.frame_tick.frame_index;
+        note_live_hook_summary_update_action_snapshot(frame_index);
+
+        // Duplicate-frame gating: only process each frame once globally.
+        if !should_process_live_update_action_frame_globally(frame_index) {
+            set_crash_breadcrumb(0);
+            return;
         }
-    }
+
+        if DIAGNOSTIC_SKIP_OWNED_CONTEXT_INVOKE.load(Ordering::Relaxed) {
+            set_crash_breadcrumb(0);
+            return;
+        }
+
+        // Build #26: send observation to a background drain thread via mpsc
+        // channel. The bridge Mutex is never touched from the hot-path thread.
+        set_crash_breadcrumb(7);
+        note_live_hook_summary_update_action_owned_invoke();
+        let observation = crate::observer::MatchObservation {
+            observed_at: owned.observed_at,
+            phase: owned.phase,
+            stage: owned.stage.clone(),
+            ai_character: owned.ai_character.clone(),
+            opponent_identity: owned.opponent_identity.clone(),
+            tick: owned.frame_tick.clone(),
+        };
+        send_observation_to_drain(observation);
+
+        // Mode 3: write back AI-computed inputs to game memory.
+        if mode == 3 && !DIAGNOSTIC_SKIP_OWNED_CONTEXT_SNAPSHOT.load(Ordering::Relaxed) {
+            set_crash_breadcrumb(8);
+            unsafe { callbacks.apply_owned_context(opaque_ai_context, &owned) };
+        }
+
+        set_crash_breadcrumb(0);
+    }));
 
     original_result
 }
@@ -2714,17 +2748,25 @@ pub unsafe extern "C" fn skyline_update_interrupt_replacement_stub(
         return;
     }
 
-    note_live_hook_summary_update_interrupt_entry();
-    append_live_aux_hook_trace(format!(
-        "update_interrupt: replacement entry callbacks_registered={}",
-        registered_update_interrupt_raw_engine_callbacks().is_some()
-    ));
-    if !DIAGNOSTIC_SKIP_UPDATE_INTERRUPT_CALLBACKS.load(Ordering::Relaxed) {
-        let result = unsafe { invoke_registered_update_interrupt_raw_engine_callbacks(opaque_ai_context) };
+    let ctx_addr = opaque_ai_context as usize;
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let opaque_ai_context = ctx_addr as *mut c_void;
+        set_crash_breadcrumb(20); // entered update_interrupt
+        note_live_hook_summary_update_interrupt_entry();
         append_live_aux_hook_trace(format!(
-            "update_interrupt: registered callback invoke ok={}",
-            result.is_ok()
+            "update_interrupt: replacement entry callbacks_registered={}",
+            registered_update_interrupt_raw_engine_callbacks().is_some()
         ));
+        if !DIAGNOSTIC_SKIP_UPDATE_INTERRUPT_CALLBACKS.load(Ordering::Relaxed) {
+            let result = unsafe { invoke_registered_update_interrupt_raw_engine_callbacks(opaque_ai_context) };
+            append_live_aux_hook_trace(format!(
+                "update_interrupt: registered callback invoke ok={}",
+                result.is_ok()
+            ));
+        }
+    }));
+    if result.is_err() {
+        note_live_hook_summary_panic_caught();
     }
 
     #[cfg(target_arch = "aarch64")]
@@ -2787,7 +2829,6 @@ mod tests {
         clear_update_interrupt_raw_engine_callbacks,
         reset_live_update_action_frame_dispatch,
         reset_live_update_action_global_frame_dispatch,
-        should_reset_live_update_action_global_frame_dispatch,
         should_process_live_update_action_frame, should_process_live_update_action_frame_globally,
         LIVE_UPDATE_ACTION_FRAME_DISPATCH_CACHE,
         SkylineFrameHookEngineAdapter, SkylineFrameHookStubInvocation, SkylineOpaqueAiContextHeader,
@@ -4205,11 +4246,15 @@ mod tests {
     fn live_update_action_frame_gate_skips_duplicate_frames_globally() {
         reset_live_update_action_global_frame_dispatch();
 
+        // Build #28: consecutive-duplicate gate (not monotonic-max gate).
+        // Same frame as last → skipped. Different frame → passes.
         assert!(should_process_live_update_action_frame_globally(1));
         assert!(!should_process_live_update_action_frame_globally(1));
         assert!(should_process_live_update_action_frame_globally(2));
-        assert!(!should_process_live_update_action_frame_globally(1));
-        assert!(!should_process_live_update_action_frame_globally(2));
+        // Frame 1 is different from last (2), so it passes now
+        assert!(should_process_live_update_action_frame_globally(1));
+        // Frame 2 is different from last (1), so it passes now
+        assert!(should_process_live_update_action_frame_globally(2));
         assert!(should_process_live_update_action_frame_globally(3));
 
         reset_live_update_action_global_frame_dispatch();
@@ -4217,10 +4262,22 @@ mod tests {
     }
 
     #[test]
-    fn live_update_action_global_frame_gate_only_resets_on_frame_zero_without_active_session() {
-        assert!(should_reset_live_update_action_global_frame_dispatch(0, false));
-        assert!(!should_reset_live_update_action_global_frame_dispatch(0, true));
-        assert!(!should_reset_live_update_action_global_frame_dispatch(1, false));
-        assert!(!should_reset_live_update_action_global_frame_dispatch(1, true));
+    fn live_update_action_global_frame_gate_resets_on_match_boundary() {
+        reset_live_update_action_global_frame_dispatch();
+
+        // Simulate gameplay: frames 1 → 82
+        assert!(should_process_live_update_action_frame_globally(1));
+        assert!(should_process_live_update_action_frame_globally(82));
+        assert!(!should_process_live_update_action_frame_globally(82));
+
+        // Match ends: frame_index drops to 0 after max > 0 → reset + pass
+        assert!(should_process_live_update_action_frame_globally(0));
+        // Consecutive frame_index=0 during loading → skipped
+        assert!(!should_process_live_update_action_frame_globally(0));
+
+        // New match: frame_index=1 passes
+        assert!(should_process_live_update_action_frame_globally(1));
+
+        reset_live_update_action_global_frame_dispatch();
     }
 }

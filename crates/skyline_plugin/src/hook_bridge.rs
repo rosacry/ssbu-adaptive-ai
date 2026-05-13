@@ -353,12 +353,9 @@ impl HookBridge {
             result.events = events;
             return Ok(result);
         }
-        // On aarch64 with Lightweight frame ticks the fighters vec is empty, so
-        // ai_facing is always None and every post-pipeline runtime query returns
-        // None.  Continuing anyway extends the GLOBAL_HOOK_BRIDGE mutex hold time
-        // through ~200 lines of dead code, which on the emulated target opens a
-        // timing window that correlates with the 7-minute null-pointer crash.
-        // Short-circuit here to match the proven-stable CaptureOnly hold duration.
+        // Build #27: with Full frame ticks and the off-thread channel,
+        // ai_facing is now populated. This short-circuit only fires if the
+        // observation genuinely lacks fighter data (e.g. during loading screens).
         #[cfg(target_arch = "aarch64")]
         if ai_facing.is_none() {
             crate::skyline_stub::append_live_update_action_frame_trace(
@@ -1138,12 +1135,15 @@ pub fn with_global_hook_bridge<R>(
             );
             bridge
         }
-        Err(_) => {
+        Err(std::sync::TryLockError::WouldBlock) => {
             crate::skyline_stub::note_live_hook_summary_hook_bridge_contention();
-            crate::skyline_stub::append_live_aux_hook_trace("hook_bridge: lock contended");
-            GLOBAL_HOOK_BRIDGE
-                .lock()
-                .map_err(|_| PluginError::LockPoisoned)?
+            crate::skyline_stub::append_live_aux_hook_trace(
+                "hook_bridge: lock contended, skipping frame (never-block policy)",
+            );
+            return Err(PluginError::HookBridgeLockContended);
+        }
+        Err(std::sync::TryLockError::Poisoned(_)) => {
+            return Err(PluginError::LockPoisoned);
         }
     };
     crate::skyline_stub::append_live_update_action_trace("hook_bridge: after GLOBAL_HOOK_BRIDGE lock");

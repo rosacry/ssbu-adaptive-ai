@@ -4,6 +4,10 @@ members = [
     "crates/skyline_plugin",
     "crates/telemetry_cli",
 ]
+default-members = [
+    "crates/adaptive_core",
+    "crates/skyline_plugin",
+]
 resolver = "2"
 
 [workspace.package]
